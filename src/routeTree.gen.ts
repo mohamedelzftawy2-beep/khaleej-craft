@@ -11,11 +11,15 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as TextToolsRouteImport } from './routes/text-tools'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SecurityToolsRouteImport } from './routes/security-tools'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PdfToolsRouteImport } from './routes/pdf-tools'
 import { Route as ImageToolsRouteImport } from './routes/image-tools'
 import { Route as DeveloperToolsRouteImport } from './routes/developer-tools'
 import { Route as ConvertToolsRouteImport } from './routes/convert-tools'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ToolSlugRouteImport } from './routes/tool.$slug'
 
@@ -29,9 +33,19 @@ const TextToolsRoute = TextToolsRouteImport.update({
   path: '/text-tools',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SecurityToolsRoute = SecurityToolsRouteImport.update({
   id: '/security-tools',
   path: '/security-tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PdfToolsRoute = PdfToolsRouteImport.update({
@@ -54,6 +68,16 @@ const ConvertToolsRoute = ConvertToolsRouteImport.update({
   path: '/convert-tools',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -67,22 +91,30 @@ const ToolSlugRoute = ToolSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/contact': typeof ContactRoute
   '/convert-tools': typeof ConvertToolsRoute
   '/developer-tools': typeof DeveloperToolsRoute
   '/image-tools': typeof ImageToolsRoute
   '/pdf-tools': typeof PdfToolsRoute
+  '/privacy': typeof PrivacyRoute
   '/security-tools': typeof SecurityToolsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/text-tools': typeof TextToolsRoute
   '/tools': typeof ToolsRoute
   '/tool/$slug': typeof ToolSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/contact': typeof ContactRoute
   '/convert-tools': typeof ConvertToolsRoute
   '/developer-tools': typeof DeveloperToolsRoute
   '/image-tools': typeof ImageToolsRoute
   '/pdf-tools': typeof PdfToolsRoute
+  '/privacy': typeof PrivacyRoute
   '/security-tools': typeof SecurityToolsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/text-tools': typeof TextToolsRoute
   '/tools': typeof ToolsRoute
   '/tool/$slug': typeof ToolSlugRoute
@@ -90,11 +122,15 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/contact': typeof ContactRoute
   '/convert-tools': typeof ConvertToolsRoute
   '/developer-tools': typeof DeveloperToolsRoute
   '/image-tools': typeof ImageToolsRoute
   '/pdf-tools': typeof PdfToolsRoute
+  '/privacy': typeof PrivacyRoute
   '/security-tools': typeof SecurityToolsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/text-tools': typeof TextToolsRoute
   '/tools': typeof ToolsRoute
   '/tool/$slug': typeof ToolSlugRoute
@@ -103,33 +139,45 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
+    | '/contact'
     | '/convert-tools'
     | '/developer-tools'
     | '/image-tools'
     | '/pdf-tools'
+    | '/privacy'
     | '/security-tools'
+    | '/sitemap.xml'
     | '/text-tools'
     | '/tools'
     | '/tool/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
+    | '/contact'
     | '/convert-tools'
     | '/developer-tools'
     | '/image-tools'
     | '/pdf-tools'
+    | '/privacy'
     | '/security-tools'
+    | '/sitemap.xml'
     | '/text-tools'
     | '/tools'
     | '/tool/$slug'
   id:
     | '__root__'
     | '/'
+    | '/about'
+    | '/contact'
     | '/convert-tools'
     | '/developer-tools'
     | '/image-tools'
     | '/pdf-tools'
+    | '/privacy'
     | '/security-tools'
+    | '/sitemap.xml'
     | '/text-tools'
     | '/tools'
     | '/tool/$slug'
@@ -137,11 +185,15 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  ContactRoute: typeof ContactRoute
   ConvertToolsRoute: typeof ConvertToolsRoute
   DeveloperToolsRoute: typeof DeveloperToolsRoute
   ImageToolsRoute: typeof ImageToolsRoute
   PdfToolsRoute: typeof PdfToolsRoute
+  PrivacyRoute: typeof PrivacyRoute
   SecurityToolsRoute: typeof SecurityToolsRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TextToolsRoute: typeof TextToolsRoute
   ToolsRoute: typeof ToolsRoute
   ToolSlugRoute: typeof ToolSlugRoute
@@ -163,11 +215,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TextToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/security-tools': {
       id: '/security-tools'
       path: '/security-tools'
       fullPath: '/security-tools'
       preLoaderRoute: typeof SecurityToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pdf-tools': {
@@ -198,6 +264,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConvertToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -217,11 +297,15 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  ContactRoute: ContactRoute,
   ConvertToolsRoute: ConvertToolsRoute,
   DeveloperToolsRoute: DeveloperToolsRoute,
   ImageToolsRoute: ImageToolsRoute,
   PdfToolsRoute: PdfToolsRoute,
+  PrivacyRoute: PrivacyRoute,
   SecurityToolsRoute: SecurityToolsRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TextToolsRoute: TextToolsRoute,
   ToolsRoute: ToolsRoute,
   ToolSlugRoute: ToolSlugRoute,
