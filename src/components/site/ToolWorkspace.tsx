@@ -88,36 +88,93 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
     }, 550);
   };
 
+  const writeToClipboard = async (text: string) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      /* نجرب الطريقة البديلة */
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+
   const copy = async () => {
-    if (!result) return toast.error("لا توجد نتيجة للنسخ");
-    await navigator.clipboard.writeText(result);
+    if (!result) {
+      toast.error("لا توجد نتيجة للنسخ", { description: "نفّذ الأداة أولاً ثم أعد المحاولة." });
+      return;
+    }
+    const ok = await writeToClipboard(result);
+    if (!ok) {
+      toast.error("تعذّر النسخ", { description: "المتصفح منع الوصول إلى الحافظة، انسخ النص يدوياً." });
+      return;
+    }
     setCopied(true);
-    toast.success("تم نسخ النتيجة");
+    toast.success("تم نسخ النتيجة إلى الحافظة", {
+      description: `${result.length} حرفاً من «${tool.title}».`,
+    });
     setTimeout(() => setCopied(false), 1600);
   };
 
   const download = () => {
-    if (!result) return toast.error("لا توجد نتيجة للتحميل");
-    const url = URL.createObjectURL(new Blob([result], { type: "text/plain;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${tool.slug}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
+    if (!result) {
+      toast.error("لا توجد نتيجة للتحميل", { description: "نفّذ الأداة أولاً ثم أعد المحاولة." });
+      return;
+    }
+    try {
+      const ext = tool.slug === "json-formatter" || tool.slug === "csv-to-json" ? "json" : "txt";
+      const fileName = `${tool.slug}-${new Date().toISOString().slice(0, 10)}.${ext}`;
+      const url = URL.createObjectURL(new Blob([result], { type: "text/plain;charset=utf-8" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast.success("تم تنزيل الملف بنجاح", { description: fileName });
+    } catch {
+      toast.error("تعذّر تنزيل الملف", { description: "حاول مرة أخرى أو انسخ النتيجة يدوياً." });
+    }
   };
 
   const share = async () => {
-    const data = { title: tool.title, text: tool.description, url: window.location.href };
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    const text = result ? `${tool.title}:\n${result.slice(0, 500)}` : tool.description;
     if (navigator.share) {
       try {
-        await navigator.share(data);
-      } catch {
-        /* المستخدم ألغى المشاركة */
+        await navigator.share({ title: tool.title, text, url });
+        toast.success("تمت المشاركة بنجاح");
+        return;
+      } catch (e) {
+        if ((e as Error)?.name === "AbortError") return;
       }
-    } else {
-      await navigator.clipboard.writeText(window.location.href);
-      toast.success("تم نسخ رابط الأداة");
     }
+    const ok = await writeToClipboard(result ? `${text}\n\n${url}` : url);
+    toast[ok ? "success" : "error"](
+      ok ? "تم نسخ المحتوى للمشاركة" : "تعذّرت المشاركة",
+      {
+        description: ok
+          ? result
+            ? "النتيجة ورابط الأداة جاهزان للصق."
+            : "تم نسخ رابط الأداة."
+          : "المشاركة غير مدعومة في هذا المتصفح.",
+      },
+    );
   };
 
   return (
