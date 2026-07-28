@@ -10,12 +10,48 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ToolsRouteImport } from './routes/tools'
+import { Route as TextToolsRouteImport } from './routes/text-tools'
+import { Route as SecurityToolsRouteImport } from './routes/security-tools'
+import { Route as PdfToolsRouteImport } from './routes/pdf-tools'
+import { Route as ImageToolsRouteImport } from './routes/image-tools'
+import { Route as DeveloperToolsRouteImport } from './routes/developer-tools'
+import { Route as ConvertToolsRouteImport } from './routes/convert-tools'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ToolSlugRouteImport } from './routes/tool.$slug'
 
 const ToolsRoute = ToolsRouteImport.update({
   id: '/tools',
   path: '/tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TextToolsRoute = TextToolsRouteImport.update({
+  id: '/text-tools',
+  path: '/text-tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecurityToolsRoute = SecurityToolsRouteImport.update({
+  id: '/security-tools',
+  path: '/security-tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PdfToolsRoute = PdfToolsRouteImport.update({
+  id: '/pdf-tools',
+  path: '/pdf-tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImageToolsRoute = ImageToolsRouteImport.update({
+  id: '/image-tools',
+  path: '/image-tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeveloperToolsRoute = DeveloperToolsRouteImport.update({
+  id: '/developer-tools',
+  path: '/developer-tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConvertToolsRoute = ConvertToolsRouteImport.update({
+  id: '/convert-tools',
+  path: '/convert-tools',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -31,30 +67,82 @@ const ToolSlugRoute = ToolSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/convert-tools': typeof ConvertToolsRoute
+  '/developer-tools': typeof DeveloperToolsRoute
+  '/image-tools': typeof ImageToolsRoute
+  '/pdf-tools': typeof PdfToolsRoute
+  '/security-tools': typeof SecurityToolsRoute
+  '/text-tools': typeof TextToolsRoute
   '/tools': typeof ToolsRoute
   '/tool/$slug': typeof ToolSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/convert-tools': typeof ConvertToolsRoute
+  '/developer-tools': typeof DeveloperToolsRoute
+  '/image-tools': typeof ImageToolsRoute
+  '/pdf-tools': typeof PdfToolsRoute
+  '/security-tools': typeof SecurityToolsRoute
+  '/text-tools': typeof TextToolsRoute
   '/tools': typeof ToolsRoute
   '/tool/$slug': typeof ToolSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/convert-tools': typeof ConvertToolsRoute
+  '/developer-tools': typeof DeveloperToolsRoute
+  '/image-tools': typeof ImageToolsRoute
+  '/pdf-tools': typeof PdfToolsRoute
+  '/security-tools': typeof SecurityToolsRoute
+  '/text-tools': typeof TextToolsRoute
   '/tools': typeof ToolsRoute
   '/tool/$slug': typeof ToolSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/tools' | '/tool/$slug'
+  fullPaths:
+    | '/'
+    | '/convert-tools'
+    | '/developer-tools'
+    | '/image-tools'
+    | '/pdf-tools'
+    | '/security-tools'
+    | '/text-tools'
+    | '/tools'
+    | '/tool/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/tools' | '/tool/$slug'
-  id: '__root__' | '/' | '/tools' | '/tool/$slug'
+  to:
+    | '/'
+    | '/convert-tools'
+    | '/developer-tools'
+    | '/image-tools'
+    | '/pdf-tools'
+    | '/security-tools'
+    | '/text-tools'
+    | '/tools'
+    | '/tool/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/convert-tools'
+    | '/developer-tools'
+    | '/image-tools'
+    | '/pdf-tools'
+    | '/security-tools'
+    | '/text-tools'
+    | '/tools'
+    | '/tool/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ConvertToolsRoute: typeof ConvertToolsRoute
+  DeveloperToolsRoute: typeof DeveloperToolsRoute
+  ImageToolsRoute: typeof ImageToolsRoute
+  PdfToolsRoute: typeof PdfToolsRoute
+  SecurityToolsRoute: typeof SecurityToolsRoute
+  TextToolsRoute: typeof TextToolsRoute
   ToolsRoute: typeof ToolsRoute
   ToolSlugRoute: typeof ToolSlugRoute
 }
@@ -66,6 +154,48 @@ declare module '@tanstack/react-router' {
       path: '/tools'
       fullPath: '/tools'
       preLoaderRoute: typeof ToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/text-tools': {
+      id: '/text-tools'
+      path: '/text-tools'
+      fullPath: '/text-tools'
+      preLoaderRoute: typeof TextToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/security-tools': {
+      id: '/security-tools'
+      path: '/security-tools'
+      fullPath: '/security-tools'
+      preLoaderRoute: typeof SecurityToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pdf-tools': {
+      id: '/pdf-tools'
+      path: '/pdf-tools'
+      fullPath: '/pdf-tools'
+      preLoaderRoute: typeof PdfToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/image-tools': {
+      id: '/image-tools'
+      path: '/image-tools'
+      fullPath: '/image-tools'
+      preLoaderRoute: typeof ImageToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/developer-tools': {
+      id: '/developer-tools'
+      path: '/developer-tools'
+      fullPath: '/developer-tools'
+      preLoaderRoute: typeof DeveloperToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/convert-tools': {
+      id: '/convert-tools'
+      path: '/convert-tools'
+      fullPath: '/convert-tools'
+      preLoaderRoute: typeof ConvertToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -87,6 +217,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ConvertToolsRoute: ConvertToolsRoute,
+  DeveloperToolsRoute: DeveloperToolsRoute,
+  ImageToolsRoute: ImageToolsRoute,
+  PdfToolsRoute: PdfToolsRoute,
+  SecurityToolsRoute: SecurityToolsRoute,
+  TextToolsRoute: TextToolsRoute,
   ToolsRoute: ToolsRoute,
   ToolSlugRoute: ToolSlugRoute,
 }
