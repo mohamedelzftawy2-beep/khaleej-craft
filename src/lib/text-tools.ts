@@ -1,0 +1,550 @@
+export interface ToolOption {
+  key: string;
+  label: string;
+  type: "select" | "number" | "text" | "password" | "switch";
+  options?: { value: string; label: string }[];
+  min?: number;
+  max?: number;
+  placeholder?: string;
+  default: string | number | boolean;
+}
+
+export interface TextToolSpec {
+  placeholder: string;
+  options: ToolOption[];
+  outputExt?: string;
+  run: (input: string, o: Record<string, string | number | boolean>) => string | Promise<string>;
+}
+
+const enc = new TextEncoder();
+
+const toHex = (buf: ArrayBuffer) =>
+  Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
+const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
+const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+async function deriveKey(password: string, salt: Uint8Array) {
+  const base = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: salt as BufferSource, iterations: 120000, hash: "SHA-256" },
+    base,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"],
+  );
+}
+
+function parseCsv(text: string, delimiter: string) {
+  const rows: string[][] = [];
+  let cell = "";
+  let row: string[] = [];
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === delimiter) {
+      row.push(cell);
+      cell = "";
+    } else if (c === "\n") {
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else if (c !== "\r") cell += c;
+  }
+  row.push(cell);
+  rows.push(row);
+  return rows.filter((r) => r.some((v) => v.trim() !== ""));
+}
+
+const UNITS: Record<string, { label: string; units: Record<string, { label: string; f: number }> }> = {
+  length: {
+    label: "الطول",
+    units: {
+      mm: { label: "مليمتر", f: 0.001 },
+      cm: { label: "سنتيمتر", f: 0.01 },
+      m: { label: "متر", f: 1 },
+      km: { label: "كيلومتر", f: 1000 },
+      inch: { label: "بوصة", f: 0.0254 },
+      ft: { label: "قدم", f: 0.3048 },
+      mile: { label: "ميل", f: 1609.344 },
+    },
+  },
+  weight: {
+    label: "الوزن",
+    units: {
+      mg: { label: "مليغرام", f: 0.000001 },
+      g: { label: "غرام", f: 0.001 },
+      kg: { label: "كيلوغرام", f: 1 },
+      ton: { label: "طن", f: 1000 },
+      lb: { label: "رطل", f: 0.45359237 },
+      oz: { label: "أونصة", f: 0.028349523 },
+    },
+  },
+  time: {
+    label: "الوقت",
+    units: {
+      s: { label: "ثانية", f: 1 },
+      min: { label: "دقيقة", f: 60 },
+      h: { label: "ساعة", f: 3600 },
+      day: { label: "يوم", f: 86400 },
+      week: { label: "أسبوع", f: 604800 },
+    },
+  },
+  data: {
+    label: "البيانات",
+    units: {
+      B: { label: "بايت", f: 1 },
+      KB: { label: "كيلوبايت", f: 1024 },
+      MB: { label: "ميغابايت", f: 1024 ** 2 },
+      GB: { label: "غيغابايت", f: 1024 ** 3 },
+      TB: { label: "تيرابايت", f: 1024 ** 4 },
+    },
+  },
+};
+
+export const unitCategories = UNITS;
+
+export function convertUnit(category: string, from: string, to: string, value: number) {
+  if (category === "temp") {
+    const c = from === "C" ? value : from === "F" ? ((value - 32) * 5) / 9 : value - 273.15;
+    return to === "C" ? c : to === "F" ? (c * 9) / 5 + 32 : c + 273.15;
+  }
+  const cat = UNITS[category];
+  return (value * cat.units[from].f) / cat.units[to].f;
+}
+
+export function evaluateExpression(expr: string): number {
+  const clean = expr
+    .replace(/[×xX]/g, "*")
+    .replace(/[÷]/g, "/")
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/π/g, "Math.PI")
+    .replace(/\b(sqrt|sin|cos|tan|log|abs|round|floor|ceil|pow|min|max)\(/g, "Math.$1(")
+    .replace(/\^/g, "**")
+    .replace(/%/g, "/100");
+  if (!/^[\d\s+\-*/().,eMathPIsqrincoltbgfwx**]*$/.test(clean.replace(/Math\.\w+/g, "Math"))) {
+    throw new Error("تحتوي العملية على رموز غير مسموح بها");
+  }
+  // eslint-disable-next-line no-new-func
+  const value = Function(`"use strict";return (${clean});`)();
+  if (typeof value !== "number" || !Number.isFinite(value)) throw new Error("نتيجة غير صالحة");
+  return value;
+}
+
+export const textToolSpecs: Record<string, TextToolSpec> = {
+  "word-counter": {
+    placeholder: "الصق النص لحساب الكلمات والحروف...",
+    options: [],
+    run: (input) => {
+      const trimmed = input.trim();
+      const words = trimmed ? trimmed.split(/\s+/).length : 0;
+      const chars = input.length;
+      const charsNoSpace = input.replace(/\s/g, "").length;
+      const lines = trimmed ? trimmed.split(/\n/).length : 0;
+      const sentences = trimmed ? (trimmed.match(/[.!؟?]+/g) || []).length || 1 : 0;
+      const paragraphs = trimmed ? trimmed.split(/\n\s*\n/).filter(Boolean).length : 0;
+      return [
+        `عدد الكلمات: ${words}`,
+        `عدد الحروف (مع المسافات): ${chars}`,
+        `عدد الحروف (بدون مسافات): ${charsNoSpace}`,
+        `عدد الأسطر: ${lines}`,
+        `عدد الجمل: ${sentences}`,
+        `عدد الفقرات: ${paragraphs}`,
+        `زمن القراءة التقريبي: ${Math.max(1, Math.round(words / 200))} دقيقة`,
+      ].join("\n");
+    },
+  },
+  "text-case": {
+    placeholder: "اكتب النص المراد تحويله...",
+    options: [
+      {
+        key: "mode",
+        label: "نوع التحويل",
+        type: "select",
+        default: "upper",
+        options: [
+          { value: "upper", label: "أحرف كبيرة" },
+          { value: "lower", label: "أحرف صغيرة" },
+          { value: "title", label: "أول حرف كبير" },
+          { value: "sentence", label: "بداية الجملة" },
+          { value: "snake", label: "snake_case" },
+          { value: "kebab", label: "kebab-case" },
+          { value: "camel", label: "camelCase" },
+          { value: "reverse", label: "عكس النص" },
+        ],
+      },
+    ],
+    run: (input, o) => {
+      const mode = String(o.mode);
+      const words = input.trim().split(/\s+/).filter(Boolean);
+      switch (mode) {
+        case "upper":
+          return input.toUpperCase();
+        case "lower":
+          return input.toLowerCase();
+        case "title":
+          return input.replace(/\S+/g, (w) => w[0].toUpperCase() + w.slice(1).toLowerCase());
+        case "sentence":
+          return input
+            .toLowerCase()
+            .replace(/(^\s*\w|[.!?]\s*\w)/g, (m) => m.toUpperCase());
+        case "snake":
+          return words.join("_").toLowerCase();
+        case "kebab":
+          return words.join("-").toLowerCase();
+        case "camel":
+          return words
+            .map((w, i) => (i === 0 ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1).toLowerCase()))
+            .join("");
+        default:
+          return [...input].reverse().join("");
+      }
+    },
+  },
+  "text-cleaner": {
+    placeholder: "الصق النص المراد تنظيفه...",
+    options: [
+      {
+        key: "diacritics",
+        label: "إزالة التشكيل العربي",
+        type: "select",
+        default: "yes",
+        options: [
+          { value: "yes", label: "نعم" },
+          { value: "no", label: "لا" },
+        ],
+      },
+      {
+        key: "punct",
+        label: "إزالة علامات الترقيم",
+        type: "select",
+        default: "no",
+        options: [
+          { value: "no", label: "لا" },
+          { value: "yes", label: "نعم" },
+        ],
+      },
+      {
+        key: "emptyLines",
+        label: "حذف الأسطر الفارغة",
+        type: "select",
+        default: "yes",
+        options: [
+          { value: "yes", label: "نعم" },
+          { value: "no", label: "لا" },
+        ],
+      },
+    ],
+    run: (input, o) => {
+      let out = input;
+      if (o.diacritics === "yes") out = out.replace(/[\u064B-\u0652\u0670\u0640]/g, "");
+      if (o.punct === "yes") out = out.replace(/[.,;:!؟?"'«»()[\]{}<>/\\|~`^*_+=]/g, "");
+      out = out
+        .split("\n")
+        .map((l) => l.replace(/[ \t]+/g, " ").trim())
+        .filter((l) => (o.emptyLines === "yes" ? l !== "" : true))
+        .join("\n");
+      return out.trim();
+    },
+  },
+  base64: {
+    placeholder: "اكتب النص أو الصق كود Base64...",
+    options: [
+      {
+        key: "mode",
+        label: "العملية",
+        type: "select",
+        default: "encode",
+        options: [
+          { value: "encode", label: "تشفير إلى Base64" },
+          { value: "decode", label: "فك تشفير Base64" },
+        ],
+      },
+    ],
+    run: (input, o) => {
+      if (!input.trim()) throw new Error("أدخل نصاً أولاً");
+      if (o.mode === "encode") return btoa(String.fromCharCode(...enc.encode(input)));
+      try {
+        return new TextDecoder().decode(unb64(input.trim().replace(/\s/g, "")));
+      } catch {
+        throw new Error("نص Base64 غير صالح، تأكد من صحة المدخلات.");
+      }
+    },
+  },
+  "url-encoder": {
+    placeholder: "الصق الرابط أو النص...",
+    options: [
+      {
+        key: "mode",
+        label: "العملية",
+        type: "select",
+        default: "encode",
+        options: [
+          { value: "encode", label: "ترميز الرابط" },
+          { value: "decode", label: "فك الترميز" },
+        ],
+      },
+      {
+        key: "scope",
+        label: "نطاق الترميز",
+        type: "select",
+        default: "component",
+        options: [
+          { value: "component", label: "جزء من الرابط" },
+          { value: "full", label: "رابط كامل" },
+        ],
+      },
+    ],
+    run: (input, o) => {
+      const text = input.trim();
+      if (!text) throw new Error("أدخل رابطاً أولاً");
+      try {
+        if (o.mode === "encode")
+          return o.scope === "full" ? encodeURI(text) : encodeURIComponent(text);
+        return o.scope === "full" ? decodeURI(text) : decodeURIComponent(text);
+      } catch {
+        throw new Error("تعذّر فك الترميز: الرابط يحتوي على تسلسل غير صالح.");
+      }
+    },
+  },
+  "json-formatter": {
+    placeholder: '{"name": "EasyTools", "free": true}',
+    outputExt: "json",
+    options: [
+      {
+        key: "mode",
+        label: "التنسيق",
+        type: "select",
+        default: "pretty",
+        options: [
+          { value: "pretty", label: "تنسيق مقروء" },
+          { value: "minify", label: "ضغط (سطر واحد)" },
+        ],
+      },
+      {
+        key: "indent",
+        label: "المسافة البادئة",
+        type: "select",
+        default: "2",
+        options: [
+          { value: "2", label: "مسافتان" },
+          { value: "4", label: "4 مسافات" },
+        ],
+      },
+      {
+        key: "sort",
+        label: "ترتيب المفاتيح أبجدياً",
+        type: "select",
+        default: "no",
+        options: [
+          { value: "no", label: "لا" },
+          { value: "yes", label: "نعم" },
+        ],
+      },
+    ],
+    run: (input, o) => {
+      if (!input.trim()) throw new Error("أدخل بيانات JSON أولاً");
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(input);
+      } catch (e) {
+        throw new Error(`JSON غير صالح: ${(e as Error).message}`);
+      }
+      const sorter = (_k: string, v: unknown) => {
+        if (o.sort === "yes" && v && typeof v === "object" && !Array.isArray(v)) {
+          return Object.fromEntries(Object.entries(v as object).sort(([a], [b]) => a.localeCompare(b)));
+        }
+        return v;
+      };
+      return JSON.stringify(parsed, sorter, o.mode === "minify" ? 0 : Number(o.indent));
+    },
+  },
+  "csv-to-json": {
+    placeholder: "name,age\nسارة,28\nأحمد,34",
+    outputExt: "json",
+    options: [
+      {
+        key: "delimiter",
+        label: "الفاصل",
+        type: "select",
+        default: ",",
+        options: [
+          { value: ",", label: "فاصلة ," },
+          { value: ";", label: "فاصلة منقوطة ;" },
+          { value: "\t", label: "Tab" },
+          { value: "|", label: "شرطة عمودية |" },
+        ],
+      },
+      {
+        key: "header",
+        label: "الصف الأول عناوين",
+        type: "select",
+        default: "yes",
+        options: [
+          { value: "yes", label: "نعم" },
+          { value: "no", label: "لا" },
+        ],
+      },
+    ],
+    run: (input, o) => {
+      if (!input.trim()) throw new Error("الصق بيانات CSV أولاً");
+      const rows = parseCsv(input.trim(), String(o.delimiter));
+      if (!rows.length) throw new Error("لم يتم العثور على صفوف صالحة");
+      if (o.header === "no") return JSON.stringify(rows, null, 2);
+      const [head, ...body] = rows;
+      const data = body.map((r) =>
+        Object.fromEntries(head.map((h, i) => [h.trim() || `col_${i + 1}`, (r[i] ?? "").trim()])),
+      );
+      return JSON.stringify(data, null, 2);
+    },
+  },
+  "hash-generator": {
+    placeholder: "اكتب النص المراد حساب بصمته...",
+    options: [
+      {
+        key: "algo",
+        label: "الخوارزمية",
+        type: "select",
+        default: "SHA-256",
+        options: [
+          { value: "SHA-256", label: "SHA-256" },
+          { value: "SHA-512", label: "SHA-512" },
+          { value: "SHA-384", label: "SHA-384" },
+          { value: "SHA-1", label: "SHA-1" },
+          { value: "ALL", label: "كل الخوارزميات" },
+        ],
+      },
+    ],
+    run: async (input, o) => {
+      if (!input) throw new Error("أدخل نصاً أولاً");
+      const algos = o.algo === "ALL" ? ["SHA-1", "SHA-256", "SHA-384", "SHA-512"] : [String(o.algo)];
+      const lines: string[] = [];
+      for (const a of algos) {
+        lines.push(`${a}:\n${toHex(await crypto.subtle.digest(a, enc.encode(input)))}`);
+      }
+      return lines.join("\n\n");
+    },
+  },
+  "text-encrypt": {
+    placeholder: "اكتب النص السري أو الصق النص المشفّر...",
+    options: [
+      {
+        key: "mode",
+        label: "العملية",
+        type: "select",
+        default: "encrypt",
+        options: [
+          { value: "encrypt", label: "تشفير" },
+          { value: "decrypt", label: "فك التشفير" },
+        ],
+      },
+      { key: "password", label: "كلمة السر", type: "password", default: "", placeholder: "كلمة سر قوية" },
+    ],
+    run: async (input, o) => {
+      const password = String(o.password || "");
+      if (!input.trim()) throw new Error("أدخل نصاً أولاً");
+      if (password.length < 4) throw new Error("أدخل كلمة سر من 4 أحرف على الأقل");
+      if (o.mode === "encrypt") {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveKey(password, salt);
+        const ct = new Uint8Array(
+          await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(input)),
+        );
+        const payload = new Uint8Array(salt.length + iv.length + ct.length);
+        payload.set(salt);
+        payload.set(iv, salt.length);
+        payload.set(ct, salt.length + iv.length);
+        return b64(payload);
+      }
+      try {
+        const raw = unb64(input.trim().replace(/\s/g, ""));
+        const salt = raw.slice(0, 16);
+        const iv = raw.slice(16, 28);
+        const key = await deriveKey(password, salt);
+        const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, raw.slice(28));
+        return new TextDecoder().decode(pt);
+      } catch {
+        throw new Error("تعذّر فك التشفير: كلمة السر خاطئة أو النص غير صالح.");
+      }
+    },
+  },
+  "link-checker": {
+    placeholder: "https://example.com/page",
+    options: [],
+    run: (input) => {
+      const raw = input.trim();
+      if (!raw) throw new Error("أدخل رابطاً أولاً");
+      let url: URL;
+      try {
+        url = new URL(raw.includes("://") ? raw : `https://${raw}`);
+      } catch {
+        throw new Error("الرابط غير صالح");
+      }
+      const shorteners = ["bit.ly", "tinyurl.com", "t.co", "goo.gl", "ow.ly", "cutt.ly", "is.gd"];
+      const riskyTlds = [".zip", ".mov", ".tk", ".gq", ".ml", ".cf", ".top", ".xyz"];
+      const notes: string[] = [];
+      let score = 100;
+      if (url.protocol !== "https:") {
+        score -= 35;
+        notes.push("✗ الاتصال غير مشفّر (HTTP بدلاً من HTTPS)");
+      } else notes.push("✓ الاتصال مشفّر عبر HTTPS");
+      if (/^\d+\.\d+\.\d+\.\d+$/.test(url.hostname)) {
+        score -= 25;
+        notes.push("✗ الرابط يستخدم عنوان IP مباشر بدل اسم نطاق");
+      }
+      if (shorteners.includes(url.hostname.replace(/^www\./, ""))) {
+        score -= 20;
+        notes.push("⚠ رابط مختصر: الوجهة النهائية غير معروفة");
+      }
+      if (riskyTlds.some((t) => url.hostname.endsWith(t))) {
+        score -= 20;
+        notes.push("⚠ امتداد نطاق يُستخدم كثيراً في الروابط المشبوهة");
+      }
+      if (url.hostname.startsWith("xn--")) {
+        score -= 20;
+        notes.push("⚠ اسم نطاق مُرمّز (punycode) قد يحاكي موقعاً معروفاً");
+      }
+      if (url.hostname.split(".").length > 4) {
+        score -= 10;
+        notes.push("⚠ عدد كبير من النطاقات الفرعية");
+      }
+      if (raw.length > 120) {
+        score -= 10;
+        notes.push("⚠ الرابط طويل جداً");
+      }
+      if (/@/.test(raw.split("?")[0])) {
+        score -= 20;
+        notes.push("✗ الرابط يحتوي على رمز @ قد يخفي الوجهة الحقيقية");
+      }
+      if (/(login|verify|account|secure|update|bank|wallet)/i.test(url.href)) {
+        score -= 10;
+        notes.push("⚠ كلمات شائعة في صفحات التصيّد الاحتيالي");
+      }
+      score = Math.max(0, Math.min(100, score));
+      const verdict = score >= 80 ? "آمن على الأرجح" : score >= 55 ? "توخَّ الحذر" : "مشبوه — لا يُنصح بفتحه";
+      return [
+        `النطاق: ${url.hostname}`,
+        `البروتوكول: ${url.protocol.replace(":", "")}`,
+        `المسار: ${url.pathname}${url.search}`,
+        `درجة الأمان: ${score}/100`,
+        `التقييم: ${verdict}`,
+        "",
+        "تفاصيل الفحص:",
+        ...notes,
+        "",
+        "ملاحظة: الفحص تحليلي محلي لبنية الرابط ولا يفتح الموقع.",
+      ].join("\n");
+    },
+  },
+};
