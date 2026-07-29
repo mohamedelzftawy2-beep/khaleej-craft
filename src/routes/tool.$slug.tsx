@@ -29,6 +29,11 @@ function ToolPage() {
   const tool = getTool(slug)!;
   const category = getCategory(tool.category);
   const Icon = tool.icon;
+
+  useEffect(() => {
+    recordToolUsage(slug);
+  }, [slug]);
+
   const related = toolsByCategory(tool.category)
     .filter((t) => t.slug !== tool.slug)
     .slice(0, 4);
