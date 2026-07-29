@@ -13,13 +13,15 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
         {items.map((item, i) => (
           <li key={item.label} className="flex items-center gap-1.5">
             {item.to ? (
-              <Link to={item.to} className="transition-colors hover:text-foreground">
+              <Link to={item.to} className="rounded-md py-1 transition-colors hover:text-foreground">
                 {item.label}
               </Link>
             ) : (
-              <span className="text-foreground">{item.label}</span>
+              <span aria-current="page" className="text-foreground">
+                {item.label}
+              </span>
             )}
-            {i < items.length - 1 && <ChevronLeft className="size-3.5 opacity-60" />}
+            {i < items.length - 1 && <ChevronLeft className="size-3.5 opacity-60" aria-hidden />}
           </li>
         ))}
       </ol>
