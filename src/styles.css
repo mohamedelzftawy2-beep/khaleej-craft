@@ -141,6 +141,36 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* مؤشر تركيز واضح لكل العناصر التفاعلية (لوحة المفاتيح) */
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+    border-radius: 0.75rem;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+
+
   ::selection {
     background: color-mix(in oklab, var(--primary) 45%, transparent);
   }
