@@ -41,7 +41,7 @@ export function SiteFooter() {
                 key={s.label}
                 type="button"
                 aria-label={s.label}
-                className="glass-soft grid size-10 place-items-center rounded-xl text-muted-foreground transition-all duration-300 hover:-translate-y-1 hover:text-foreground"
+                className="glass-soft grid size-11 place-items-center rounded-xl text-muted-foreground transition-all duration-300 hover:-translate-y-1 hover:text-foreground"
               >
                 <s.icon className="size-4" />
               </button>

@@ -100,7 +100,7 @@ function HomePage() {
 
           <div className="relative mt-8 max-w-xl">
             <div className="glass flex items-center gap-3 rounded-2xl px-4 py-3.5">
-              <Search className="size-5 text-muted-foreground" />
+              <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
               <label className="sr-only" htmlFor="hero-search">
                 ابحث عن أداة
               </label>
@@ -109,7 +109,7 @@ function HomePage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="ابحث عن أداة... مثال: دمج PDF"
-                className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                className="w-full bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm"
               />
             </div>
             {suggestions.length > 0 && (
