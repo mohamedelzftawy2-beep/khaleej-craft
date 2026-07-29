@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as TextToolsRouteImport } from './routes/text-tools'
+import { Route as StatsRouteImport } from './routes/stats'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SecurityToolsRouteImport } from './routes/security-tools'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -31,6 +32,11 @@ const ToolsRoute = ToolsRouteImport.update({
 const TextToolsRoute = TextToolsRouteImport.update({
   id: '/text-tools',
   path: '/text-tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatsRoute = StatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/security-tools': typeof SecurityToolsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/stats': typeof StatsRoute
   '/text-tools': typeof TextToolsRoute
   '/tools': typeof ToolsRoute
   '/tool/$slug': typeof ToolSlugRoute
@@ -115,6 +122,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/security-tools': typeof SecurityToolsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/stats': typeof StatsRoute
   '/text-tools': typeof TextToolsRoute
   '/tools': typeof ToolsRoute
   '/tool/$slug': typeof ToolSlugRoute
@@ -131,6 +139,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/security-tools': typeof SecurityToolsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/stats': typeof StatsRoute
   '/text-tools': typeof TextToolsRoute
   '/tools': typeof ToolsRoute
   '/tool/$slug': typeof ToolSlugRoute
@@ -148,6 +157,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/security-tools'
     | '/sitemap.xml'
+    | '/stats'
     | '/text-tools'
     | '/tools'
     | '/tool/$slug'
@@ -163,6 +173,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/security-tools'
     | '/sitemap.xml'
+    | '/stats'
     | '/text-tools'
     | '/tools'
     | '/tool/$slug'
@@ -178,6 +189,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/security-tools'
     | '/sitemap.xml'
+    | '/stats'
     | '/text-tools'
     | '/tools'
     | '/tool/$slug'
@@ -194,6 +206,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   SecurityToolsRoute: typeof SecurityToolsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  StatsRoute: typeof StatsRoute
   TextToolsRoute: typeof TextToolsRoute
   ToolsRoute: typeof ToolsRoute
   ToolSlugRoute: typeof ToolSlugRoute
@@ -213,6 +226,13 @@ declare module '@tanstack/react-router' {
       path: '/text-tools'
       fullPath: '/text-tools'
       preLoaderRoute: typeof TextToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stats': {
+      id: '/stats'
+      path: '/stats'
+      fullPath: '/stats'
+      preLoaderRoute: typeof StatsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -306,6 +326,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   SecurityToolsRoute: SecurityToolsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  StatsRoute: StatsRoute,
   TextToolsRoute: TextToolsRoute,
   ToolsRoute: ToolsRoute,
   ToolSlugRoute: ToolSlugRoute,

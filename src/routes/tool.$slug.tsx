@@ -1,9 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { ChevronLeft } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { ToolWorkspace } from "@/components/site/ToolWorkspace";
 import { getCategory, getTool, toolsByCategory } from "@/lib/tools-data";
+import { recordToolUsage } from "@/lib/usage-stats";
 
 export const Route = createFileRoute("/tool/$slug")({
   loader: ({ params }) => {
@@ -29,6 +31,11 @@ function ToolPage() {
   const tool = getTool(slug)!;
   const category = getCategory(tool.category);
   const Icon = tool.icon;
+
+  useEffect(() => {
+    recordToolUsage(slug);
+  }, [slug]);
+
   const related = toolsByCategory(tool.category)
     .filter((t) => t.slug !== tool.slug)
     .slice(0, 4);

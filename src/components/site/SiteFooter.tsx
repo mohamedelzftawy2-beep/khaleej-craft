@@ -8,6 +8,7 @@ const quickLinks = [
   { to: "/about", label: "من نحن" },
   { to: "/contact", label: "اتصل بنا" },
   { to: "/privacy", label: "سياسة الخصوصية" },
+  { to: "/stats", label: "لوحة الإحصاءات" },
 ];
 
 const socials = [
