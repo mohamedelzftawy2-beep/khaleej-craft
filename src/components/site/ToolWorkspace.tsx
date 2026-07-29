@@ -8,6 +8,8 @@ import { UnitTool } from "./tools/UnitTool";
 import { ColorTool } from "./tools/ColorTool";
 import { PdfTool } from "./tools/PdfTool";
 import { ImageTool } from "./tools/ImageTool";
+import { UuidTool } from "./tools/UuidTool";
+import { PasswordStrengthTool } from "./tools/PasswordStrengthTool";
 
 const PDF_TOOLS = ["merge-pdf", "split-pdf", "compress-pdf", "image-to-pdf"];
 const IMAGE_TOOLS = ["image-compress", "image-crop"];
@@ -18,6 +20,8 @@ export function ToolWorkspace({ tool }: { tool: Tool }) {
   if (tool.slug === "calculator") return <CalculatorTool tool={tool} />;
   if (tool.slug === "unit-converter") return <UnitTool tool={tool} />;
   if (tool.slug === "color-picker") return <ColorTool tool={tool} />;
+  if (tool.slug === "uuid-generator") return <UuidTool tool={tool} />;
+  if (tool.slug === "password-strength") return <PasswordStrengthTool tool={tool} />;
   if (PDF_TOOLS.includes(tool.slug)) return <PdfTool tool={tool} />;
   if (IMAGE_TOOLS.includes(tool.slug)) return <ImageTool tool={tool} />;
   if (textToolSpecs[tool.slug]) return <TextTool tool={tool} />;

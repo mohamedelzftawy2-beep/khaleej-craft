@@ -479,6 +479,126 @@ export const textToolSpecs: Record<string, TextToolSpec> = {
       }
     },
   },
+  "lorem-ipsum": {
+    placeholder: "عدد الفقرات المراد توليدها (مثال: 5)",
+    options: [
+      {
+        key: "count",
+        label: "عدد الفقرات",
+        type: "number",
+        default: 3,
+        min: 1,
+        max: 20,
+      },
+    ],
+    run: (_input, o) => {
+      const count = Math.min(20, Math.max(1, Number(o.count) || 3));
+      const words = [
+        "العربية", "للنصوص", "تجريبية", "مجانية", "بسرعة", "وسهولة", "وأمان", "منصة", "أدوات",
+        "تساعدك", "على", "إنجاز", "أعمالك", "اليومية", "بدون", "تسجيل", "بالكامل", "داخل",
+        "متصفحك", "معالجة", "فورية", "خصوصية", "أولاً", "واجهة", "عربية", "سهلة", "تصميم",
+        "بسيط", "مريح", "أداء", "عالٍ", "مجتمع", "نبني", "المنصة", "ملاحظات", "مستخدمينا",
+      ];
+      const makeSentence = () => {
+        const len = 8 + Math.floor(Math.random() * 10);
+        const parts: string[] = [];
+        for (let i = 0; i < len; i++) parts.push(words[Math.floor(Math.random() * words.length)]);
+        const s = parts.join(" ");
+        return s.charAt(0).toUpperCase() + s.slice(1) + ".";
+      };
+      const makeParagraph = () => {
+        const sentences = 3 + Math.floor(Math.random() * 4);
+        return Array.from({ length: sentences }, makeSentence).join(" ");
+      };
+      return Array.from({ length: count }, makeParagraph).join("\n\n");
+    },
+  },
+  "remove-duplicate-lines": {
+    placeholder: "الصق الأسطر هنا لإزالة المكرر...",
+    options: [
+      {
+        key: "mode",
+        label: "نوع المعالجة",
+        type: "select",
+        default: "unique",
+        options: [
+          { value: "unique", label: "إزالة المكرر (إبقاء الأول)" },
+          { value: "duplicates", label: "إظهار المكرر فقط" },
+          { value: "count", label: "عدّ التكرارات لكل سطر" },
+        ],
+      },
+      {
+        key: "case",
+        label: "حساسية حالة الأحرف",
+        type: "select",
+        default: "no",
+        options: [
+          { value: "no", label: "حساس (مطابقة تامة)" },
+          { value: "yes", label: "غير حساس" },
+        ],
+      },
+    ],
+    run: (input, o) => {
+      if (!input.trim()) throw new Error("أدخل أسطراً أولاً");
+      const insensitive = o.case === "yes";
+      const lines = input.split("\n");
+      const seen = new Map<string, { line: string; count: number }>();
+      for (const raw of lines) {
+        const key = insensitive ? raw.toLowerCase() : raw;
+        const existing = seen.get(key);
+        if (existing) existing.count += 1;
+        else seen.set(key, { line: raw, count: 1 });
+      }
+      if (o.mode === "count") {
+        return Array.from(seen.values())
+          .map((v) => `${v.line} — ${v.count}×`)
+          .join("\n");
+      }
+      if (o.mode === "duplicates") {
+        return Array.from(seen.values())
+          .filter((v) => v.count > 1)
+          .map((v) => v.line)
+          .join("\n");
+      }
+      return Array.from(seen.values()).map((v) => v.line).join("\n");
+    },
+  },
+  "jwt-decoder": {
+    placeholder: "الصق رمز JWT هنا (eyJhbGci...)",
+    outputExt: "json",
+    options: [],
+    run: (input) => {
+      const raw = input.trim();
+      if (!raw) throw new Error("أدخل رمز JWT أولاً");
+      const parts = raw.split(".");
+      if (parts.length < 2) throw new Error("صيغة JWT غير صالحة: يجب أن يحتوي على 3 أجزاء مفصولة بنقاط");
+      const decodeB64 = (s: string) => {
+        const padded = s.replace(/-/g, "+").replace(/_/g, "/");
+        const pad = padded.length % 4 === 0 ? padded : padded + "=".repeat(4 - (padded.length % 4));
+        try {
+          return new TextDecoder().decode(unb64(pad));
+        } catch {
+          throw new Error("تعذّر فك ترميز جزء من الرمز");
+        }
+      };
+      const header = JSON.parse(decodeB64(parts[0]));
+      const payload = JSON.parse(decodeB64(parts[1]));
+      const result: Record<string, unknown> = { header, payload };
+      if (parts[2]) result.signature = parts[2];
+      if (typeof payload.exp === "number") {
+        const exp = new Date(payload.exp * 1000);
+        result.expiry = exp.toISOString();
+        result.expired = Date.now() > payload.exp * 1000;
+      }
+      if (typeof payload.iat === "number") {
+        result.issuedAt = new Date(payload.iat * 1000).toISOString();
+      }
+      if (typeof payload.nbf === "number") {
+        result.notBefore = new Date(payload.nbf * 1000).toISOString();
+      }
+      return JSON.stringify(result, null, 2);
+    },
+  },
   "link-checker": {
     placeholder: "https://example.com/page",
     options: [],
