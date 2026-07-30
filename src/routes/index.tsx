@@ -76,8 +76,11 @@ const faqs = [
 function HomePage() {
   const [query, setQuery] = useState("");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const suggestions = query.trim()
-    ? tools.filter((t) => (t.title + t.description).includes(query.trim())).slice(0, 5)
+  const term = query.trim().toLowerCase();
+  const suggestions = term
+    ? tools
+        .filter((t) => (t.title + " " + t.description + " " + t.slug).toLowerCase().includes(term))
+        .slice(0, 5)
     : [];
 
   return (

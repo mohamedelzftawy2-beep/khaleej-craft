@@ -6,9 +6,11 @@ import type { Tool } from "@/lib/tools-data";
 export function ToolGrid({ items, withSearch = true }: { items: Tool[]; withSearch?: boolean }) {
   const [q, setQ] = useState("");
   const filtered = useMemo(() => {
-    const term = q.trim();
+    const term = q.trim().toLowerCase();
     if (!term) return items;
-    return items.filter((t) => (t.title + " " + t.description).includes(term));
+    return items.filter((t) =>
+      (t.title + " " + t.description + " " + t.slug).toLowerCase().includes(term),
+    );
   }, [items, q]);
 
   return (
