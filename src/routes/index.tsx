@@ -17,6 +17,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useState } from "react";
+import { ToolAutocomplete } from "@/components/site/ToolAutocomplete";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { ToolCard } from "@/components/site/ToolCard";
@@ -45,12 +46,42 @@ export const Route = createFileRoute("/")({
 });
 
 const features = [
-  { icon: Gift, title: "مجاني بالكامل", text: "جميع الأدوات مجانية 100% وبدون قيود.", tone: "text-success" },
-  { icon: Zap, title: "سريع جداً", text: "أداء عالٍ ومعالجة فورية داخل المتصفح.", tone: "text-warning" },
-  { icon: ShieldCheck, title: "يحافظ على الخصوصية", text: "ملفاتك لا تُرفع إلى خوادمنا.", tone: "text-info" },
-  { icon: UserRoundX, title: "لا يحتاج تسجيل", text: "استخدم الأدوات مباشرة بلا حساب.", tone: "text-accent" },
-  { icon: MonitorSmartphone, title: "يعمل على كل الأجهزة", text: "متوافق مع الجوال والحاسوب.", tone: "text-primary-glow" },
-  { icon: HeartHandshake, title: "واجهة عربية سهلة", text: "تصميم بسيط ومريح باللغة العربية.", tone: "text-pink" },
+  {
+    icon: Gift,
+    title: "مجاني بالكامل",
+    text: "جميع الأدوات مجانية 100% وبدون قيود.",
+    tone: "text-success",
+  },
+  {
+    icon: Zap,
+    title: "سريع جداً",
+    text: "أداء عالٍ ومعالجة فورية داخل المتصفح.",
+    tone: "text-warning",
+  },
+  {
+    icon: ShieldCheck,
+    title: "يحافظ على الخصوصية",
+    text: "ملفاتك لا تُرفع إلى خوادمنا.",
+    tone: "text-info",
+  },
+  {
+    icon: UserRoundX,
+    title: "لا يحتاج تسجيل",
+    text: "استخدم الأدوات مباشرة بلا حساب.",
+    tone: "text-accent",
+  },
+  {
+    icon: MonitorSmartphone,
+    title: "يعمل على كل الأجهزة",
+    text: "متوافق مع الجوال والحاسوب.",
+    tone: "text-primary-glow",
+  },
+  {
+    icon: HeartHandshake,
+    title: "واجهة عربية سهلة",
+    text: "تصميم بسيط ومريح باللغة العربية.",
+    tone: "text-pink",
+  },
 ];
 
 const stats = [
@@ -67,21 +98,27 @@ const testimonials = [
 ];
 
 const faqs = [
-  { q: "هل الأدوات مجانية فعلاً؟", a: "نعم، جميع أدوات EasyTools مجانية بالكامل ولا تحتاج إلى اشتراك أو بطاقة دفع." },
-  { q: "هل تُرفع ملفاتي إلى الخادم؟", a: "معظم الأدوات تعمل محلياً داخل متصفحك، ولا نحتفظ بأي ملف بعد انتهاء العملية." },
-  { q: "هل أحتاج إلى إنشاء حساب؟", a: "لا، يمكنك استخدام كل الأدوات مباشرة بدون تسجيل أو تقديم بيانات شخصية." },
-  { q: "هل يعمل الموقع على الجوال؟", a: "بالتأكيد، الواجهة متجاوبة بالكامل وتعمل بسلاسة على الجوال والتابلت والحاسوب." },
+  {
+    q: "هل الأدوات مجانية فعلاً؟",
+    a: "نعم، جميع أدوات EasyTools مجانية بالكامل ولا تحتاج إلى اشتراك أو بطاقة دفع.",
+  },
+  {
+    q: "هل تُرفع ملفاتي إلى الخادم؟",
+    a: "معظم الأدوات تعمل محلياً داخل متصفحك، ولا نحتفظ بأي ملف بعد انتهاء العملية.",
+  },
+  {
+    q: "هل أحتاج إلى إنشاء حساب؟",
+    a: "لا، يمكنك استخدام كل الأدوات مباشرة بدون تسجيل أو تقديم بيانات شخصية.",
+  },
+  {
+    q: "هل يعمل الموقع على الجوال؟",
+    a: "بالتأكيد، الواجهة متجاوبة بالكامل وتعمل بسلاسة على الجوال والتابلت والحاسوب.",
+  },
 ];
 
 function HomePage() {
   const [query, setQuery] = useState("");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const term = query.trim().toLowerCase();
-  const suggestions = term
-    ? tools
-        .filter((t) => (t.title + " " + t.description + " " + t.slug).toLowerCase().includes(term))
-        .slice(0, 5)
-    : [];
 
   return (
     <SiteLayout>
@@ -101,36 +138,13 @@ function HomePage() {
             كل الأدوات التي تحتاجها في مكان واحد؛ بسرعة، أمان، وبدون تسجيل.
           </p>
 
-          <div className="relative mt-8 max-w-xl">
-            <div className="glass flex items-center gap-3 rounded-2xl px-4 py-3.5">
-              <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-              <label className="sr-only" htmlFor="hero-search">
-                ابحث عن أداة
-              </label>
-              <input
-                id="hero-search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="ابحث عن أداة... مثال: دمج PDF"
-                className="w-full bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm"
-              />
-            </div>
-            {suggestions.length > 0 && (
-              <ul className="glass absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-2xl">
-                {suggestions.map((t) => (
-                  <li key={t.slug}>
-                    <Link
-                      to="/tool/$slug"
-                      params={{ slug: t.slug }}
-                      className="flex items-center justify-between px-4 py-3 text-sm transition-colors hover:bg-secondary"
-                    >
-                      {t.title}
-                      <ChevronLeft className="size-4 opacity-60" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+          <div className="mt-8 max-w-xl">
+            <ToolAutocomplete
+              value={query}
+              onChange={setQuery}
+              items={tools}
+              placeholder="ابحث عن أداة... مثال: دمج PDF"
+            />
           </div>
 
           <div className="mt-8 flex flex-wrap gap-3">
@@ -190,7 +204,11 @@ function HomePage() {
         />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           {categories.map((c) => (
-            <Link key={c.slug} to={c.path} className="surface-card group rounded-2xl p-5 text-center">
+            <Link
+              key={c.slug}
+              to={c.path}
+              className="surface-card group rounded-2xl p-5 text-center"
+            >
               <span
                 className={`mx-auto grid size-12 place-items-center rounded-2xl bg-[var(--surface-2)]/80 transition-transform duration-300 group-hover:scale-110 ${c.tone}`}
               >
@@ -213,7 +231,9 @@ function HomePage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
           {features.map((f) => (
             <article key={f.title} className="surface-card rounded-2xl p-5 text-center">
-              <span className={`mx-auto grid size-11 place-items-center rounded-2xl bg-[var(--surface-2)]/80 ${f.tone}`}>
+              <span
+                className={`mx-auto grid size-11 place-items-center rounded-2xl bg-[var(--surface-2)]/80 ${f.tone}`}
+              >
                 <f.icon className="size-5" />
               </span>
               <h3 className="mt-4 text-sm font-bold">{f.title}</h3>
@@ -237,7 +257,10 @@ function HomePage() {
 
       {/* Testimonials */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <SectionHeading icon={<Quote className="size-6 text-primary-glow" />} title="آراء المستخدمين" />
+        <SectionHeading
+          icon={<Quote className="size-6 text-primary-glow" />}
+          title="آراء المستخدمين"
+        />
         <div className="grid gap-4 lg:grid-cols-3">
           {testimonials.map((t) => (
             <figure key={t.name} className="surface-card rounded-2xl p-6">
@@ -254,7 +277,9 @@ function HomePage() {
                   </div>
                 </div>
               </div>
-              <blockquote className="mt-4 text-sm leading-8 text-muted-foreground">“{t.text}”</blockquote>
+              <blockquote className="mt-4 text-sm leading-8 text-muted-foreground">
+                “{t.text}”
+              </blockquote>
             </figure>
           ))}
         </div>
@@ -262,7 +287,10 @@ function HomePage() {
 
       {/* FAQ */}
       <section className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
-        <SectionHeading title="الأسئلة الشائعة" subtitle="إجابات سريعة عن أكثر ما يسأل عنه المستخدمون." />
+        <SectionHeading
+          title="الأسئلة الشائعة"
+          subtitle="إجابات سريعة عن أكثر ما يسأل عنه المستخدمون."
+        />
         <div className="space-y-3">
           {faqs.map((f, i) => (
             <div key={f.q} className="glass overflow-hidden rounded-2xl">
