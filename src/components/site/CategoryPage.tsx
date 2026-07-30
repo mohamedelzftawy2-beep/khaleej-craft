@@ -29,7 +29,7 @@ export function CategoryPage({ category }: { category: Category }) {
         <p className="mt-4 text-xs text-muted-foreground">{items.length} أداة متاحة مجاناً</p>
       </section>
 
-      <ToolGrid items={items} />
+      <ToolGrid items={items} withCategoryFilter={false} storageKey={`easytools:tool-filters:${category.slug}`} />
     </div>
   );
 }
