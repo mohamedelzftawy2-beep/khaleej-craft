@@ -96,24 +96,20 @@ export function ToolGrid({
   return (
     <div>
       {withSearch && (
-        <div className="glass mb-4 flex items-center gap-3 rounded-2xl px-4 py-3">
-          <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-          <label className="sr-only" htmlFor="tool-search">
-            ابحث عن أداة
-          </label>
-          <input
-            id="tool-search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="ابحث عن أداة..."
-            className="w-full bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm"
-          />
-          <span className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:flex">
-            <SlidersHorizontal className="size-3.5" aria-hidden />
-            {filtered.length} أداة
-          </span>
-        </div>
+        <ToolAutocomplete
+          value={q}
+          onChange={setQ}
+          items={items}
+          className="mb-4"
+          trailing={
+            <span className="hidden shrink-0 items-center gap-1.5 text-xs text-muted-foreground sm:flex">
+              <SlidersHorizontal className="size-3.5" aria-hidden />
+              {filtered.length} أداة
+            </span>
+          }
+        />
       )}
+
 
       {withFilters && (
         <div className="mb-8 space-y-3">
