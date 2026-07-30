@@ -17,6 +17,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useState } from "react";
+import { ToolAutocomplete } from "@/components/site/ToolAutocomplete";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { ToolCard } from "@/components/site/ToolCard";
@@ -76,12 +77,6 @@ const faqs = [
 function HomePage() {
   const [query, setQuery] = useState("");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const term = query.trim().toLowerCase();
-  const suggestions = term
-    ? tools
-        .filter((t) => (t.title + " " + t.description + " " + t.slug).toLowerCase().includes(term))
-        .slice(0, 5)
-    : [];
 
   return (
     <SiteLayout>
@@ -108,22 +103,6 @@ function HomePage() {
               items={tools}
               placeholder="ابحث عن أداة... مثال: دمج PDF"
             />
-            {suggestions.length > 0 && (
-              <ul className="glass absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-2xl">
-                {suggestions.map((t) => (
-                  <li key={t.slug}>
-                    <Link
-                      to="/tool/$slug"
-                      params={{ slug: t.slug }}
-                      className="flex items-center justify-between px-4 py-3 text-sm transition-colors hover:bg-secondary"
-                    >
-                      {t.title}
-                      <ChevronLeft className="size-4 opacity-60" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
           </div>
 
           <div className="mt-8 flex flex-wrap gap-3">
