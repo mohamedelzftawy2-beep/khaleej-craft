@@ -111,30 +111,37 @@ export function ToolGrid({
         />
       )}
 
-
       {withFilters && (
         <div className="mb-8 space-y-3">
           {withCategoryFilter && (
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="تصفية حسب الفئة">
-            <button type="button" onClick={() => setCat("all")} className={chip(cat === "all")}>
-              كل الفئات
-            </button>
-            {availableCategories.map((c) => (
-              <button
-                key={c.slug}
-                type="button"
-                onClick={() => setCat(c.slug)}
-                aria-pressed={cat === c.slug}
-                className={chip(cat === c.slug)}
-              >
-                <c.icon className="size-3.5" aria-hidden />
-                {c.short}
+            <div
+              className="flex flex-wrap items-center gap-2"
+              role="group"
+              aria-label="تصفية حسب الفئة"
+            >
+              <button type="button" onClick={() => setCat("all")} className={chip(cat === "all")}>
+                كل الفئات
               </button>
-            ))}
-          </div>
+              {availableCategories.map((c) => (
+                <button
+                  key={c.slug}
+                  type="button"
+                  onClick={() => setCat(c.slug)}
+                  aria-pressed={cat === c.slug}
+                  className={chip(cat === c.slug)}
+                >
+                  <c.icon className="size-3.5" aria-hidden />
+                  {c.short}
+                </button>
+              ))}
+            </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="تصفية حسب نوع الأداة">
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="تصفية حسب نوع الأداة"
+          >
             {typeFilters.map((f) => (
               <button
                 key={f.value}
