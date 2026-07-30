@@ -34,11 +34,13 @@ export function ToolGrid({
   items,
   withSearch = true,
   withFilters = true,
+  withCategoryFilter = true,
   storageKey = STORAGE_KEY,
 }: {
   items: Tool[];
   withSearch?: boolean;
   withFilters?: boolean;
+  withCategoryFilter?: boolean;
   storageKey?: string;
 }) {
   const [q, setQ] = useState("");
@@ -72,16 +74,16 @@ export function ToolGrid({
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
     return items.filter((t) => {
-      if (withFilters && cat !== "all" && t.category !== cat) return false;
+      if (withFilters && withCategoryFilter && cat !== "all" && t.category !== cat) return false;
       if (withFilters && type === "upload" && !t.needsUpload) return false;
       if (withFilters && type === "instant" && t.needsUpload) return false;
       if (withFilters && type === "popular" && !t.popular) return false;
       if (!term) return true;
       return (t.title + " " + t.description + " " + t.slug).toLowerCase().includes(term);
     });
-  }, [items, q, cat, type, withFilters]);
+  }, [items, q, cat, type, withFilters, withCategoryFilter]);
 
-  const hasActive = q.trim() !== "" || cat !== "all" || type !== "all";
+  const hasActive = q.trim() !== "" || (withCategoryFilter && cat !== "all") || type !== "all";
 
   const chip = (active: boolean) =>
     cn(
@@ -115,6 +117,7 @@ export function ToolGrid({
 
       {withFilters && (
         <div className="mb-8 space-y-3">
+          {withCategoryFilter && (
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="تصفية حسب الفئة">
             <button type="button" onClick={() => setCat("all")} className={chip(cat === "all")}>
               كل الفئات
@@ -132,6 +135,7 @@ export function ToolGrid({
               </button>
             ))}
           </div>
+          )}
 
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="تصفية حسب نوع الأداة">
             {typeFilters.map((f) => (
