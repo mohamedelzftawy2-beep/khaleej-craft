@@ -101,20 +101,13 @@ function HomePage() {
             كل الأدوات التي تحتاجها في مكان واحد؛ بسرعة، أمان، وبدون تسجيل.
           </p>
 
-          <div className="relative mt-8 max-w-xl">
-            <div className="glass flex items-center gap-3 rounded-2xl px-4 py-3.5">
-              <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-              <label className="sr-only" htmlFor="hero-search">
-                ابحث عن أداة
-              </label>
-              <input
-                id="hero-search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="ابحث عن أداة... مثال: دمج PDF"
-                className="w-full bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm"
-              />
-            </div>
+          <div className="mt-8 max-w-xl">
+            <ToolAutocomplete
+              value={query}
+              onChange={setQuery}
+              items={tools}
+              placeholder="ابحث عن أداة... مثال: دمج PDF"
+            />
             {suggestions.length > 0 && (
               <ul className="glass absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-2xl">
                 {suggestions.map((t) => (

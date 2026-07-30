@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
+import { ToolAutocomplete } from "./ToolAutocomplete";
 import { ToolCard } from "./ToolCard";
 import { categories, type CategorySlug, type Tool } from "@/lib/tools-data";
 import { cn } from "@/lib/utils";
