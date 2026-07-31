@@ -10,6 +10,7 @@ import { PdfTool } from "./tools/PdfTool";
 import { ImageTool } from "./tools/ImageTool";
 import { UuidTool } from "./tools/UuidTool";
 import { PasswordStrengthTool } from "./tools/PasswordStrengthTool";
+import { RegexTool } from "./tools/RegexTool";
 
 const PDF_TOOLS = ["merge-pdf", "split-pdf", "compress-pdf", "image-to-pdf"];
 const IMAGE_TOOLS = ["image-compress", "image-crop"];
