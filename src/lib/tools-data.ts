@@ -28,6 +28,7 @@ import {
   FileJson,
   AlignLeft,
   Gauge,
+  Regex,
   type LucideIcon,
 } from "lucide-react";
 
