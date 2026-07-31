@@ -28,6 +28,7 @@ import {
   FileJson,
   AlignLeft,
   Gauge,
+  Regex,
   type LucideIcon,
 } from "lucide-react";
 
@@ -337,6 +338,15 @@ export const tools: Tool[] = [
     category: "security",
     icon: Gauge,
     tone: "text-primary-glow",
+    popular: true,
+  },
+  {
+    slug: "regex-tester",
+    title: "مختبر التعبيرات النمطية",
+    description: "اختبر تعابير Regex فوراً مع إبراز التطابقات والمجموعات والاستبدال.",
+    category: "developer",
+    icon: Regex,
+    tone: "text-accent",
     popular: true,
   },
 ];
