@@ -339,6 +339,15 @@ export const tools: Tool[] = [
     tone: "text-primary-glow",
     popular: true,
   },
+  {
+    slug: "regex-tester",
+    title: "مختبر التعبيرات النمطية",
+    description: "اختبر تعابير Regex فوراً مع إبراز التطابقات والمجموعات والاستبدال.",
+    category: "developer",
+    icon: Regex,
+    tone: "text-accent",
+    popular: true,
+  },
 ];
 
 export const getCategory = (slug: CategorySlug) => categories.find((c) => c.slug === slug)!;
