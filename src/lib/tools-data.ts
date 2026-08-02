@@ -29,6 +29,7 @@ import {
   AlignLeft,
   Gauge,
   Regex,
+  ImageOff,
   type LucideIcon,
 } from "lucide-react";
 
