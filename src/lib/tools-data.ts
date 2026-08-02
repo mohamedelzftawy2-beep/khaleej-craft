@@ -349,6 +349,15 @@ export const tools: Tool[] = [
     tone: "text-accent",
     popular: true,
   },
+  {
+    slug: "slug-generator",
+    title: "مولد الروابط اللطيفة (Slug)",
+    description: "حوّل أي عنوان عربي أو إنجليزي إلى رابط نظيف صديق لمحركات البحث.",
+    category: "developer",
+    icon: Link2,
+    tone: "text-warning",
+    popular: true,
+  },
 ];
 
 export const getCategory = (slug: CategorySlug) => categories.find((c) => c.slug === slug)!;
