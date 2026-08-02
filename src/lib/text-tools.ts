@@ -563,6 +563,79 @@ export const textToolSpecs: Record<string, TextToolSpec> = {
       return Array.from(seen.values()).map((v) => v.line).join("\n");
     },
   },
+  "slug-generator": {
+    placeholder: "اكتب عنوان المقال هنا لتحويله إلى رابط لطيف...",
+    options: [
+      {
+        key: "separator",
+        label: "الفاصل",
+        type: "select",
+        default: "-",
+        options: [
+          { value: "-", label: "شرطة (-)" },
+          { value: "_", label: "شرطة سفلية (_)" },
+        ],
+      },
+      {
+        key: "translit",
+        label: "الحروف العربية",
+        type: "select",
+        default: "keep",
+        options: [
+          { value: "keep", label: "إبقاؤها كما هي (Unicode)" },
+          { value: "latin", label: "تحويلها إلى حروف لاتينية" },
+        ],
+      },
+      {
+        key: "case",
+        label: "حالة الأحرف",
+        type: "select",
+        default: "lower",
+        options: [
+          { value: "lower", label: "أحرف صغيرة" },
+          { value: "keep", label: "كما هي" },
+        ],
+      },
+      {
+        key: "perLine",
+        label: "معالجة كل سطر على حدة",
+        type: "select",
+        default: "yes",
+        options: [
+          { value: "yes", label: "نعم" },
+          { value: "no", label: "لا (سطر واحد)" },
+        ],
+      },
+    ],
+    run: (input, o) => {
+      if (!input.trim()) throw new Error("أدخل نصاً أولاً");
+      const map: Record<string, string> = {
+        ا: "a", أ: "a", إ: "i", آ: "a", ب: "b", ت: "t", ث: "th", ج: "j", ح: "h",
+        خ: "kh", د: "d", ذ: "dh", ر: "r", ز: "z", س: "s", ش: "sh", ص: "s", ض: "d",
+        ط: "t", ظ: "z", ع: "a", غ: "gh", ف: "f", ق: "q", ك: "k", ل: "l", م: "m",
+        ن: "n", ه: "h", و: "w", ي: "y", ى: "a", ة: "h", ء: "", ؤ: "o", ئ: "e",
+        "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4",
+        "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9",
+      };
+      const sep = String(o.separator || "-");
+      const slugify = (line: string) => {
+        let s = line.normalize("NFKD").replace(/[\u064B-\u0652\u0670]/g, "");
+        if (o.translit === "latin") {
+          s = s.replace(/[\u0600-\u06FF]/g, (c) => (c in map ? map[c] : " "));
+        }
+        s = s.replace(/[^\p{L}\p{N}]+/gu, sep);
+        s = s.replace(new RegExp(`\\${sep}{2,}`, "g"), sep);
+        s = s.replace(new RegExp(`^\\${sep}+|\\${sep}+$`, "g"), "");
+        return o.case === "lower" ? s.toLowerCase() : s;
+      };
+      if (o.perLine === "no") return slugify(input.replace(/\s+/g, " "));
+      return input
+        .split("\n")
+        .filter((l) => l.trim())
+        .map(slugify)
+        .join("\n");
+    },
+  },
   "jwt-decoder": {
     placeholder: "الصق رمز JWT هنا (eyJhbGci...)",
     outputExt: "json",
