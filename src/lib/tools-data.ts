@@ -358,6 +358,16 @@ export const tools: Tool[] = [
     tone: "text-warning",
     popular: true,
   },
+  {
+    slug: "bg-remove",
+    title: "إزالة خلفية الصور",
+    description: "احذف خلفية أي صورة تلقائياً بالذكاء الاصطناعي داخل متصفحك واحصل على PNG شفاف.",
+    category: "image",
+    icon: ImageOff,
+    tone: "text-pink",
+    popular: true,
+    needsUpload: true,
+  },
 ];
 
 export const getCategory = (slug: CategorySlug) => categories.find((c) => c.slug === slug)!;
