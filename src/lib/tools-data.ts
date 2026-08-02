@@ -29,6 +29,7 @@ import {
   AlignLeft,
   Gauge,
   Regex,
+  ImageOff,
   type LucideIcon,
 } from "lucide-react";
 
@@ -357,6 +358,16 @@ export const tools: Tool[] = [
     icon: Link2,
     tone: "text-warning",
     popular: true,
+  },
+  {
+    slug: "bg-remove",
+    title: "إزالة خلفية الصور",
+    description: "احذف خلفية أي صورة تلقائياً بالذكاء الاصطناعي داخل متصفحك واحصل على PNG شفاف.",
+    category: "image",
+    icon: ImageOff,
+    tone: "text-pink",
+    popular: true,
+    needsUpload: true,
   },
 ];
 
