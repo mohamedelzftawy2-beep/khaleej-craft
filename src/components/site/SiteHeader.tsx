@@ -69,6 +69,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="ms-auto flex shrink-0 items-center gap-2">
+          <ThemeToggle />
           <Link
             to="/tools"
             className="glass-soft hidden min-h-11 items-center gap-2 rounded-2xl px-4 py-2.5 text-sm text-muted-foreground transition-colors duration-300 hover:text-foreground md:flex"
