@@ -29,6 +29,7 @@ import {
   AlignLeft,
   Gauge,
   Regex,
+  CalendarDays,
   ImageOff,
   type LucideIcon,
 } from "lucide-react";
@@ -368,6 +369,15 @@ export const tools: Tool[] = [
     tone: "text-pink",
     popular: true,
     needsUpload: true,
+  },
+  {
+    slug: "age-calculator",
+    title: "حاسبة العمر والتواريخ",
+    description: "احسب عمرك بالسنوات والأشهر والأيام والفرق بين أي تاريخين مع المتبقي لعيد الميلاد.",
+    category: "convert",
+    icon: CalendarDays,
+    tone: "text-info",
+    popular: true,
   },
 ];
 
