@@ -29,6 +29,7 @@ import {
   AlignLeft,
   Gauge,
   Regex,
+  CalendarDays,
   ImageOff,
   type LucideIcon,
 } from "lucide-react";
