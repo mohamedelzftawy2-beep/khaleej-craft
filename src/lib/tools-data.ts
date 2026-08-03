@@ -370,6 +370,15 @@ export const tools: Tool[] = [
     popular: true,
     needsUpload: true,
   },
+  {
+    slug: "age-calculator",
+    title: "حاسبة العمر والتواريخ",
+    description: "احسب عمرك بالسنوات والأشهر والأيام والفرق بين أي تاريخين مع المتبقي لعيد الميلاد.",
+    category: "convert",
+    icon: CalendarDays,
+    tone: "text-info",
+    popular: true,
+  },
 ];
 
 export const getCategory = (slug: CategorySlug) => categories.find((c) => c.slug === slug)!;
