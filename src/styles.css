@@ -182,55 +182,55 @@
   --shadow-glow: 0 20px 60px -22px color-mix(in oklab, var(--primary) 55%, transparent);
 }
 
-/* المزدوج: ثنائية لونية متناسقة — بنفسجي + فيروزي على قاعدة ليلية مزرقة */
+/* المزدوج: ثنائية لونية متناسقة — بنفسجي + أحمر توتي على قاعدة برقوقية داكنة */
 .dual {
   color-scheme: dark;
 
-  --background: oklch(0.18 0.035 250);
-  --foreground: oklch(0.97 0.01 210);
+  --background: oklch(0.17 0.04 315);
+  --foreground: oklch(0.97 0.012 320);
 
-  --surface: oklch(0.23 0.04 250);
-  --surface-2: oklch(0.27 0.045 248);
+  --surface: oklch(0.22 0.05 312);
+  --surface-2: oklch(0.26 0.055 310);
 
-  --card: oklch(0.22 0.04 250);
-  --card-foreground: oklch(0.97 0.01 210);
-  --popover: oklch(0.23 0.04 250);
-  --popover-foreground: oklch(0.97 0.01 210);
+  --card: oklch(0.21 0.05 312);
+  --card-foreground: oklch(0.97 0.012 320);
+  --popover: oklch(0.22 0.05 312);
+  --popover-foreground: oklch(0.97 0.012 320);
 
-  --primary: oklch(0.6 0.21 292);
+  --primary: oklch(0.58 0.23 300);
   --primary-foreground: oklch(0.99 0 0);
-  --primary-glow: oklch(0.75 0.14 195);
+  --primary-glow: oklch(0.63 0.23 18);
 
-  --secondary: oklch(0.28 0.045 248);
-  --secondary-foreground: oklch(0.95 0.012 210);
+  --secondary: oklch(0.27 0.055 310);
+  --secondary-foreground: oklch(0.95 0.014 320);
 
-  --muted: oklch(0.26 0.04 250);
-  --muted-foreground: oklch(0.72 0.03 210);
+  --muted: oklch(0.25 0.05 312);
+  --muted-foreground: oklch(0.73 0.035 320);
 
-  --accent: oklch(0.74 0.14 195);
-  --accent-foreground: oklch(0.18 0.035 250);
+  --accent: oklch(0.63 0.23 18);
+  --accent-foreground: oklch(0.99 0 0);
 
   --destructive: oklch(0.62 0.22 22);
   --destructive-foreground: oklch(0.99 0 0);
 
-  --success: oklch(0.75 0.16 165);
-  --warning: oklch(0.8 0.15 82);
-  --info: oklch(0.74 0.13 210);
-  --pink: oklch(0.7 0.19 340);
+  --success: oklch(0.74 0.16 160);
+  --warning: oklch(0.8 0.15 78);
+  --info: oklch(0.72 0.13 300);
+  --pink: oklch(0.68 0.21 350);
 
-  --border: oklch(0.42 0.06 230 / 55%);
-  --input: oklch(0.4 0.06 230 / 65%);
-  --ring: oklch(0.68 0.16 250);
+  --border: oklch(0.44 0.08 330 / 55%);
+  --input: oklch(0.42 0.08 330 / 65%);
+  --ring: oklch(0.66 0.2 330);
 
   --gradient-primary: linear-gradient(135deg, var(--primary), var(--accent));
   --gradient-hero: radial-gradient(
       110% 80% at 82% 0%,
-      color-mix(in oklab, var(--primary) 30%, transparent),
+      color-mix(in oklab, var(--accent) 28%, transparent),
       transparent 60%
     ),
     radial-gradient(
       95% 72% at 5% 12%,
-      color-mix(in oklab, var(--accent) 26%, transparent),
+      color-mix(in oklab, var(--primary) 30%, transparent),
       transparent 62%
     );
   --gradient-surface: linear-gradient(
