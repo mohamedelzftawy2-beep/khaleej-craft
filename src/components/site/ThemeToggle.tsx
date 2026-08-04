@@ -1,22 +1,18 @@
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Contrast, Moon, Sun } from "lucide-react";
 import { useTheme, type ThemeMode } from "@/hooks/use-theme";
 import { cn } from "@/lib/utils";
 
 const options: { mode: ThemeMode; label: string; icon: typeof Sun }[] = [
   { mode: "light", label: "فاتح", icon: Sun },
   { mode: "dark", label: "داكن", icon: Moon },
-  { mode: "auto", label: "مزدوج (تلقائي)", icon: Monitor },
+  { mode: "dual", label: "مزدوج (بنفسجي + فيروزي)", icon: Contrast },
 ];
 
 export function ThemeToggle() {
   const { mode, setMode } = useTheme();
 
   return (
-    <div
-      role="group"
-      aria-label="نمط الألوان"
-      className="glass-soft flex items-center gap-1 rounded-2xl p-1"
-    >
+    <div role="group" aria-label="نمط الألوان" className="glass-soft flex items-center gap-1 rounded-2xl p-1">
       {options.map((o) => (
         <button
           key={o.mode}
