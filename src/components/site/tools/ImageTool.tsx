@@ -88,14 +88,14 @@ export function ImageTool({ tool }: { tool: Tool }) {
             e.preventDefault();
             pick(e.dataTransfer.files?.[0]);
           }}
-          className="tool-panel border-2 border-dashed border-border p-10 text-center"
+          className="tool-dropzone p-10 text-center"
         >
           <span className="btn-hero mx-auto grid size-14 place-items-center rounded-2xl">
             <FileUp className="size-6" />
           </span>
           <h3 className="mt-4 text-lg font-bold">اسحب الصورة وأفلتها هنا</h3>
           <p className="mt-1.5 text-sm text-muted-foreground">JPG أو PNG أو WebP — المعالجة داخل متصفحك.</p>
-          <button type="button" onClick={() => inputRef.current?.click()} className="glass-soft mt-5 rounded-2xl px-5 py-2.5 text-sm font-bold">
+          <button type="button" onClick={() => inputRef.current?.click()} className="tool-action mt-5 px-5 py-2.5 text-sm font-bold">
             اختيار صورة
           </button>
           <input ref={inputRef} type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} />

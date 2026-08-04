@@ -77,7 +77,7 @@ export function UnitTool({ tool }: { tool: Tool }) {
               setFrom(to);
               setTo(from);
             }}
-            className="glass-soft mt-4 rounded-2xl px-5 py-2.5 text-sm font-bold"
+            className="tool-action mt-4 px-5 py-2.5 text-sm font-bold"
           >
             عكس الاتجاه
           </button>

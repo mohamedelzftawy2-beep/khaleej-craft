@@ -105,14 +105,14 @@ export function PdfTool({ tool }: { tool: Tool }) {
             setDragging(false);
             add(e.dataTransfer.files);
           }}
-          className={`tool-panel border-2 border-dashed p-10 text-center transition-all duration-300 ${dragging ? "border-primary bg-primary/10" : "border-border"}`}
+          className={`tool-dropzone p-10 text-center ${dragging ? "border-primary bg-primary/10" : ""}`}
         >
           <span className="btn-hero mx-auto grid size-14 place-items-center rounded-2xl">
             <FileUp className="size-6" />
           </span>
           <h3 className="mt-4 text-lg font-bold">اسحب الملفات وأفلتها هنا</h3>
           <p className="mt-1.5 text-sm text-muted-foreground">المعالجة تتم بالكامل داخل متصفحك دون رفع الملفات.</p>
-          <button type="button" onClick={() => fileRef.current?.click()} className="glass-soft mt-5 rounded-2xl px-5 py-2.5 text-sm font-bold">
+          <button type="button" onClick={() => fileRef.current?.click()} className="tool-action mt-5 px-5 py-2.5 text-sm font-bold">
             اختيار الملفات
           </button>
           <input ref={fileRef} type="file" multiple={tool.slug !== "split-pdf" && tool.slug !== "compress-pdf"} accept={accept} hidden onChange={(e) => add(e.target.files)} />

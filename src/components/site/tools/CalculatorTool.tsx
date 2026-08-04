@@ -42,7 +42,7 @@ export function CalculatorTool({ tool }: { tool: Tool }) {
             onChange={(e) => setExpr(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && compute()}
             placeholder="(12 + 8) * 3 / sqrt(4)"
-            className="w-full tool-field p-4 text-lg outline-none focus:border-primary focus:ring-2 focus:ring-ring/40"
+            className="tool-field p-4 text-lg"
           />
           <div className="mt-4 grid grid-cols-5 gap-2" dir="ltr">
             {KEYS.map((k) => (

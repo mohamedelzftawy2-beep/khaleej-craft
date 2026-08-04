@@ -62,7 +62,7 @@ export function QrTool({ tool }: { tool: Tool }) {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="رابط، نص، رقم هاتف، أو بيانات wifi..."
-            className="w-full resize-y tool-field p-4 text-sm leading-8 outline-none focus:border-primary focus:ring-2 focus:ring-ring/40"
+            className="resize-y tool-field p-4 text-sm leading-8"
           />
         </div>
 

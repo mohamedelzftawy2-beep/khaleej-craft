@@ -23,7 +23,7 @@ export function ActionBar({
       <button
         type="button"
         onClick={() => (onDownload ? onDownload() : downloadText(result, `${tool.slug}-${stamp()}.${ext}`))}
-        className={`glass-soft ${actionClass}`}
+        className={`tool-action ${actionClass}`}
       >
         <Download className="size-4" aria-hidden /> تحميل
       </button>
@@ -35,7 +35,7 @@ export function ActionBar({
             setTimeout(() => setCopied(false), 1600);
           }
         }}
-        className={`glass-soft ${actionClass}`}
+        className={`tool-action ${actionClass}`}
       >
         {copied ? (
           <Check className="size-4 text-success" aria-hidden />
@@ -47,7 +47,7 @@ export function ActionBar({
       <button
         type="button"
         onClick={() => shareResult(tool.title, tool.description, result)}
-        className={`glass-soft ${actionClass}`}
+        className={`tool-action ${actionClass}`}
       >
         <Share2 className="size-4" aria-hidden /> مشاركة
       </button>
@@ -83,4 +83,4 @@ export function SidePanel({ title, icon, children }: { title: string; icon: Reac
 }
 
 export const fieldClass =
-  "w-full min-h-11 tool-field px-4 py-2.5 text-base sm:text-sm outline-none transition-all duration-300 focus:border-primary focus:ring-2 focus:ring-ring/40";
+  "min-h-11 tool-field px-4 py-2.5 text-base sm:text-sm";

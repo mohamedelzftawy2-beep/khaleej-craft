@@ -119,7 +119,7 @@ export function PasswordStrengthTool({ tool }: { tool: Tool }) {
                     {result.score}/100 — {result.verdict}
                   </span>
                 </div>
-                <div className="mt-2 h-3 overflow-hidden rounded-full bg-[var(--surface-2)]">
+                <div className="mt-2 h-3 overflow-hidden rounded-full bg-secondary">
                   <div
                     className="h-full rounded-full transition-all duration-500"
                     style={{

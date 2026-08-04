@@ -133,7 +133,7 @@ export function AgeTool({ tool }: { tool: Tool }) {
           <button
             type="button"
             onClick={() => setTarget(todayISO())}
-            className="glass-soft mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold"
+            className="tool-action mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 px-5 py-3 text-sm font-bold"
           >
             <CalendarDays className="size-4" aria-hidden /> اليوم
           </button>

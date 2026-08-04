@@ -43,7 +43,7 @@ export function TextTool({ tool }: { tool: Tool }) {
             onChange={(e) => setInput(e.target.value)}
             rows={8}
             placeholder={spec.placeholder}
-            className="w-full resize-y tool-field p-4 text-sm leading-8 outline-none transition-all duration-300 placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-ring/40"
+            className="resize-y tool-field p-4 text-sm leading-8"
           />
           <div className="mt-5 flex flex-wrap gap-3">
             <button
