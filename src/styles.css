@@ -392,3 +392,111 @@
     transform: none;
   }
 }
+
+/* ===== واجهة موحّدة لمساحات عمل الأدوات (تعتمد كلياً على tokens الثيم) ===== */
+
+@utility tool-panel {
+  background: var(--gradient-surface);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid color-mix(in oklab, var(--primary) 22%, transparent);
+  border-radius: var(--radius-3xl);
+  box-shadow:
+    var(--shadow-card),
+    inset 0 1px 0 color-mix(in oklab, var(--foreground) 8%, transparent);
+  transition:
+    border-color var(--transition-smooth),
+    box-shadow var(--transition-smooth);
+
+  &:hover {
+    border-color: color-mix(in oklab, var(--accent) 34%, transparent);
+    box-shadow: var(--shadow-glow);
+  }
+}
+
+@utility tool-surface {
+  background: color-mix(in oklab, var(--surface-2) 62%, transparent);
+  border: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent);
+  border-radius: var(--radius-2xl);
+}
+
+@utility tool-surface-sm {
+  background: color-mix(in oklab, var(--surface-2) 62%, transparent);
+  border: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent);
+  border-radius: var(--radius-xl);
+}
+
+@utility tool-field {
+  width: 100%;
+  background: color-mix(in oklab, var(--surface-2) 55%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  outline: none;
+  transition:
+    border-color var(--transition-smooth),
+    box-shadow var(--transition-smooth);
+
+  &::placeholder {
+    color: var(--muted-foreground);
+  }
+  &:focus {
+    border-color: color-mix(in oklab, var(--primary) 70%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 35%, transparent);
+  }
+}
+
+@utility tool-action {
+  background: color-mix(in oklab, var(--surface) 46%, transparent);
+  backdrop-filter: blur(14px) saturate(130%);
+  border: 1px solid color-mix(in oklab, var(--primary) 20%, transparent);
+  border-radius: var(--radius-2xl);
+  transition:
+    transform var(--transition-smooth),
+    border-color var(--transition-smooth),
+    box-shadow var(--transition-smooth);
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--accent) 40%, transparent);
+    box-shadow: var(--shadow-glow);
+  }
+}
+
+@utility tool-chip {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  color: var(--muted-foreground);
+  transition:
+    border-color var(--transition-smooth),
+    background-color var(--transition-smooth),
+    color var(--transition-smooth);
+
+  &:hover {
+    border-color: color-mix(in oklab, var(--primary) 45%, transparent);
+    color: var(--foreground);
+  }
+}
+
+@utility tool-chip-on {
+  border-color: color-mix(in oklab, var(--primary) 75%, transparent);
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--primary) 22%, transparent),
+    color-mix(in oklab, var(--accent) 18%, transparent)
+  );
+  color: var(--foreground);
+  box-shadow: 0 8px 24px -18px color-mix(in oklab, var(--accent) 70%, transparent);
+}
+
+@utility tool-dropzone {
+  background: color-mix(in oklab, var(--surface-2) 48%, transparent);
+  border: 1px dashed color-mix(in oklab, var(--primary) 40%, transparent);
+  border-radius: var(--radius-2xl);
+  transition:
+    border-color var(--transition-smooth),
+    background-color var(--transition-smooth);
+
+  &:hover {
+    border-color: color-mix(in oklab, var(--accent) 60%, transparent);
+    background: color-mix(in oklab, var(--surface-2) 65%, transparent);
+  }
+}

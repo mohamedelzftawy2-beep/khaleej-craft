@@ -55,7 +55,7 @@ export function PasswordTool({ tool }: { tool: Tool }) {
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
       <section className="space-y-6">
         <ResultPanel title="كلمات المرور المولّدة">
-          <pre className="max-h-80 overflow-auto rounded-2xl bg-[var(--surface-2)]/60 p-4 text-base leading-9 tracking-wide whitespace-pre-wrap" dir="ltr">
+          <pre className="max-h-80 overflow-auto tool-surface p-4 text-base leading-9 tracking-wide whitespace-pre-wrap" dir="ltr">
             {result || "اضغط توليد لإنشاء كلمة مرور."}
           </pre>
           <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
@@ -105,8 +105,8 @@ export function PasswordTool({ tool }: { tool: Tool }) {
                 key={k}
                 type="button"
                 onClick={() => setUse((p) => ({ ...p, [k]: !p[k] }))}
-                className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition-all duration-300 ${
-                  use[k] ? "border-primary bg-primary/15 text-foreground" : "border-border text-muted-foreground"
+                className={`tool-chip px-3 py-2.5 text-xs font-bold ${
+                  use[k] ? "tool-chip-on" : ""
                 }`}
               >
                 {l}

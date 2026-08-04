@@ -37,7 +37,7 @@ export function UnitTool({ tool }: { tool: Tool }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
       <section className="space-y-6">
-        <div className="glass rounded-3xl p-6">
+        <div className="tool-panel p-6">
           <h2 className="mb-4 flex items-center gap-2 text-sm font-bold">
             <Repeat className="size-4 text-primary-glow" /> التحويل
           </h2>
@@ -77,14 +77,14 @@ export function UnitTool({ tool }: { tool: Tool }) {
               setFrom(to);
               setTo(from);
             }}
-            className="glass-soft mt-4 rounded-2xl px-5 py-2.5 text-sm font-bold"
+            className="tool-action mt-4 px-5 py-2.5 text-sm font-bold"
           >
             عكس الاتجاه
           </button>
         </div>
 
         <ResultPanel>
-          <div className="rounded-2xl bg-[var(--surface-2)]/60 p-5 text-lg font-extrabold">
+          <div className="tool-surface p-5 text-lg font-extrabold">
             {output || "أدخل قيمة رقمية صالحة."}
           </div>
           <ActionBar tool={tool} result={output} />
@@ -100,8 +100,8 @@ export function UnitTool({ tool }: { tool: Tool }) {
                   key={k}
                   type="button"
                   onClick={() => changeCategory(k)}
-                  className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition-all duration-300 ${
-                    category === k ? "border-primary bg-primary/15 text-foreground" : "border-border text-muted-foreground"
+                  className={`tool-chip px-3 py-2.5 text-xs font-bold ${
+                    category === k ? "tool-chip-on" : ""
                   }`}
                 >
                   {label}

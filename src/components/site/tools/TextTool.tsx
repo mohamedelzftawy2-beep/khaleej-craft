@@ -31,7 +31,7 @@ export function TextTool({ tool }: { tool: Tool }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
       <section className="space-y-6">
-        <div className="glass rounded-3xl p-6">
+        <div className="tool-panel p-6">
           <label htmlFor="tool-input" className="mb-3 flex items-center gap-2 text-sm font-bold">
             <Sparkles className="size-4 text-primary-glow" />
             مساحة العمل
@@ -43,7 +43,7 @@ export function TextTool({ tool }: { tool: Tool }) {
             onChange={(e) => setInput(e.target.value)}
             rows={8}
             placeholder={spec.placeholder}
-            className="w-full resize-y rounded-2xl border border-border bg-[var(--surface-2)]/50 p-4 text-sm leading-8 outline-none transition-all duration-300 placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-ring/40"
+            className="resize-y tool-field p-4 text-sm leading-8"
           />
           <div className="mt-5 flex flex-wrap gap-3">
             <button
@@ -61,7 +61,7 @@ export function TextTool({ tool }: { tool: Tool }) {
         <ResultPanel>
           <pre
             dir="auto"
-            className="max-h-96 overflow-auto rounded-2xl bg-[var(--surface-2)]/60 p-4 text-sm leading-8 whitespace-pre-wrap"
+            className="max-h-96 overflow-auto tool-surface p-4 text-sm leading-8 whitespace-pre-wrap"
           >
             {result || "ستظهر النتيجة هنا بعد تنفيذ الأداة."}
           </pre>

@@ -61,7 +61,7 @@ export function RegexTool({ tool }: { tool: Tool }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
       <section className="space-y-6">
-        <div className="glass rounded-3xl p-5 sm:p-6">
+        <div className="tool-panel p-5 sm:p-6">
           <label htmlFor="regex-pattern" className="mb-2 block text-xs text-muted-foreground">
             التعبير النمطي (Regex)
           </label>
@@ -93,7 +93,7 @@ export function RegexTool({ tool }: { tool: Tool }) {
 
         <ResultPanel title={`النتائج (${matches.length} تطابق)`}>
           {matches.length === 0 ? (
-            <p className="rounded-2xl bg-[var(--surface-2)]/60 p-4 text-sm text-muted-foreground">
+            <p className="tool-surface p-4 text-sm text-muted-foreground">
               {error ? "صحّح التعبير النمطي لعرض النتائج." : "لا توجد تطابقات."}
             </p>
           ) : (
@@ -102,7 +102,7 @@ export function RegexTool({ tool }: { tool: Tool }) {
                 <li
                   key={i}
                   dir="ltr"
-                  className="rounded-2xl bg-[var(--surface-2)]/60 px-4 py-3 font-mono text-sm"
+                  className="tool-surface px-4 py-3 font-mono text-sm"
                 >
                   <span className="text-muted-foreground">#{i + 1} @ {m.index}</span> — {m.value}
                   {m.groups.length > 0 && (
@@ -130,7 +130,7 @@ export function RegexTool({ tool }: { tool: Tool }) {
             placeholder="النص البديل (يدعم $1 و $<name>)"
             className={`${fieldClass} font-mono`}
           />
-          <pre className="mt-3 max-h-52 overflow-auto rounded-2xl bg-[var(--surface-2)]/60 p-4 text-sm leading-8 whitespace-pre-wrap">
+          <pre className="mt-3 max-h-52 overflow-auto tool-surface p-4 text-sm leading-8 whitespace-pre-wrap">
             {replaced || "—"}
           </pre>
           <ActionBar tool={tool} result={replaced} />
@@ -148,8 +148,8 @@ export function RegexTool({ tool }: { tool: Tool }) {
                   type="button"
                   onClick={() => toggleFlag(f.key)}
                   aria-pressed={active}
-                  className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-xs font-bold transition-all duration-300 ${
-                    active ? "border-primary bg-primary/15 text-foreground" : "border-border text-muted-foreground"
+                  className={`tool-chip flex w-full items-center justify-between px-4 py-3 text-xs font-bold ${
+                    active ? "tool-chip-on" : ""
                   }`}
                 >
                   {f.label}

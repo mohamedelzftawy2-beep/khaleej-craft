@@ -51,7 +51,7 @@ export function QrTool({ tool }: { tool: Tool }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
       <section className="space-y-6">
-        <div className="glass rounded-3xl p-6">
+        <div className="tool-panel p-6">
           <label htmlFor="qr-text" className="mb-3 flex items-center gap-2 text-sm font-bold">
             <QrCode className="size-4 text-primary-glow" /> المحتوى
           </label>
@@ -62,12 +62,12 @@ export function QrTool({ tool }: { tool: Tool }) {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="رابط، نص، رقم هاتف، أو بيانات wifi..."
-            className="w-full resize-y rounded-2xl border border-border bg-[var(--surface-2)]/50 p-4 text-sm leading-8 outline-none focus:border-primary focus:ring-2 focus:ring-ring/40"
+            className="resize-y tool-field p-4 text-sm leading-8"
           />
         </div>
 
         <ResultPanel title="رمز QR">
-          <div className="grid place-items-center rounded-2xl bg-[var(--surface-2)]/60 p-6">
+          <div className="grid place-items-center tool-surface p-6">
             <canvas ref={canvasRef} className="max-w-full rounded-xl" />
             {!ready && <p className="mt-3 text-xs text-muted-foreground">أدخل محتوى لعرض الرمز.</p>}
           </div>
@@ -78,14 +78,14 @@ export function QrTool({ tool }: { tool: Tool }) {
             <button
               type="button"
               onClick={() => download("svg")}
-              className="glass-soft rounded-2xl px-5 py-3 text-sm font-bold transition-transform duration-300 hover:-translate-y-0.5"
+              className="tool-action px-5 py-3 text-sm font-bold transition-transform duration-300 hover:-translate-y-0.5"
             >
               تحميل SVG
             </button>
             <button
               type="button"
               onClick={() => shareResult(tool.title, tool.description, text)}
-              className="glass-soft rounded-2xl px-5 py-3 text-sm font-bold transition-transform duration-300 hover:-translate-y-0.5"
+              className="tool-action px-5 py-3 text-sm font-bold transition-transform duration-300 hover:-translate-y-0.5"
             >
               مشاركة
             </button>
