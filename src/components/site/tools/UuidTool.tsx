@@ -48,7 +48,7 @@ export function UuidTool({ tool }: { tool: Tool }) {
         <ResultPanel title="المعرّفات المولّدة">
           <pre
             dir="ltr"
-            className="max-h-80 overflow-auto rounded-2xl bg-[var(--surface-2)]/60 p-4 text-sm leading-9 tracking-wide whitespace-pre-wrap"
+            className="max-h-80 overflow-auto tool-surface p-4 text-sm leading-9 tracking-wide whitespace-pre-wrap"
           >
             {result || "اضغط توليد لإنشاء معرّفات فريدة."}
           </pre>
@@ -65,14 +65,14 @@ export function UuidTool({ tool }: { tool: Tool }) {
               onClick={async () => {
                 if (await copyResult(result, tool.title)) toast.success("تم نسخ كل المعرّفات");
               }}
-              className="glass-soft inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold transition-transform duration-300 hover:-translate-y-0.5"
+              className="tool-action inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold transition-transform duration-300 hover:-translate-y-0.5"
             >
               <Copy className="size-4" aria-hidden /> نسخ الكل
             </button>
             <button
               type="button"
               onClick={() => shareResult(tool.title, tool.description, result)}
-              className="glass-soft inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold transition-transform duration-300 hover:-translate-y-0.5"
+              className="tool-action inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold transition-transform duration-300 hover:-translate-y-0.5"
             >
               مشاركة
             </button>
@@ -99,8 +99,8 @@ export function UuidTool({ tool }: { tool: Tool }) {
             <button
               type="button"
               onClick={() => setUppercase((v) => !v)}
-              className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-xs font-bold transition-all duration-300 ${
-                uppercase ? "border-primary bg-primary/15 text-foreground" : "border-border text-muted-foreground"
+              className={`tool-chip flex w-full items-center justify-between px-4 py-3 text-xs font-bold ${
+                uppercase ? "tool-chip-on" : ""
               }`}
             >
               أحرف كبيرة
@@ -109,8 +109,8 @@ export function UuidTool({ tool }: { tool: Tool }) {
             <button
               type="button"
               onClick={() => setHyphens((v) => !v)}
-              className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-xs font-bold transition-all duration-300 ${
-                hyphens ? "border-primary bg-primary/15 text-foreground" : "border-border text-muted-foreground"
+              className={`tool-chip flex w-full items-center justify-between px-4 py-3 text-xs font-bold ${
+                hyphens ? "tool-chip-on" : ""
               }`}
             >
               إبقاء الواصلات (-)

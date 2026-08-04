@@ -83,7 +83,7 @@ export function AgeTool({ tool }: { tool: Tool }) {
             <>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {cards.map((c) => (
-                  <div key={c.label} className="rounded-2xl bg-[var(--surface-2)]/60 p-4 text-center">
+                  <div key={c.label} className="tool-surface p-4 text-center">
                     <div className="text-2xl font-extrabold">{c.value.toLocaleString("ar-EG")}</div>
                     <div className="mt-1 text-xs text-muted-foreground">{c.label}</div>
                   </div>

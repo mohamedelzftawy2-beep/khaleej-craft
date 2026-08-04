@@ -78,7 +78,7 @@ export function PasswordStrengthTool({ tool }: { tool: Tool }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
       <section className="space-y-6">
-        <div className="glass rounded-3xl p-6">
+        <div className="tool-panel p-6">
           <label htmlFor="pw-input" className="mb-3 flex items-center gap-2 text-sm font-bold">
             <KeyRound className="size-4 text-primary-glow" /> أدخل كلمة المرور للفحص
           </label>
@@ -138,7 +138,7 @@ export function PasswordStrengthTool({ tool }: { tool: Tool }) {
                 {result.checks.map((c) => (
                   <div
                     key={c.key}
-                    className={`flex items-center gap-2 rounded-xl bg-[var(--surface-2)]/60 px-3 py-2 text-xs ${
+                    className={`flex items-center gap-2 tool-surface-sm px-3 py-2 text-xs ${
                       c.passed ? "text-foreground" : "text-muted-foreground"
                     }`}
                   >
@@ -149,7 +149,7 @@ export function PasswordStrengthTool({ tool }: { tool: Tool }) {
                   </div>
                 ))}
               </div>
-              <div className="mt-4 rounded-xl bg-[var(--surface-2)]/60 px-4 py-3 text-sm">
+              <div className="mt-4 tool-surface-sm px-4 py-3 text-sm">
                 <span className="text-muted-foreground">وقت الاختراق التقريبي: </span>
                 <span className="font-bold">{result.crackTime}</span>
               </div>

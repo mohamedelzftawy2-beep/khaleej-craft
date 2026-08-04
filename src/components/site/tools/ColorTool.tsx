@@ -85,7 +85,7 @@ export function ColorTool({ tool }: { tool: Tool }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
       <section className="space-y-6">
-        <div className="glass rounded-3xl p-6">
+        <div className="tool-panel p-6">
           <h2 className="mb-4 flex items-center gap-2 text-sm font-bold">
             <Palette className="size-4 text-primary-glow" /> اختر اللون
           </h2>
@@ -115,7 +115,7 @@ export function ColorTool({ tool }: { tool: Tool }) {
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="glass-soft mt-5 inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold"
+            className="tool-action mt-5 inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold"
           >
             <Upload className="size-4" /> استخراج لون من صورة
           </button>
@@ -132,7 +132,7 @@ export function ColorTool({ tool }: { tool: Tool }) {
         </div>
 
         <ResultPanel title="أكواد اللون">
-          <pre dir="ltr" className="rounded-2xl bg-[var(--surface-2)]/60 p-4 text-sm leading-8">
+          <pre dir="ltr" className="tool-surface p-4 text-sm leading-8">
             {result}
           </pre>
           <ActionBar tool={tool} result={result} />
@@ -143,7 +143,7 @@ export function ColorTool({ tool }: { tool: Tool }) {
         <SidePanel title="تدرجات مقترحة" icon={<Palette className="size-4 text-accent" />}>
           <div className="space-y-2">
             {palette.map((p) => (
-              <div key={p} className="flex items-center gap-3 rounded-xl bg-[var(--surface-2)]/60 px-3 py-2">
+              <div key={p} className="flex items-center gap-3 tool-surface-sm px-3 py-2">
                 <span className="size-6 rounded-lg border border-border" style={{ background: p }} />
                 <span dir="ltr" className="text-xs">
                   {p.toUpperCase()}

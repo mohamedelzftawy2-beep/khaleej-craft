@@ -88,7 +88,7 @@ export function ImageTool({ tool }: { tool: Tool }) {
             e.preventDefault();
             pick(e.dataTransfer.files?.[0]);
           }}
-          className="glass rounded-3xl border-2 border-dashed border-border p-10 text-center"
+          className="tool-panel border-2 border-dashed border-border p-10 text-center"
         >
           <span className="btn-hero mx-auto grid size-14 place-items-center rounded-2xl">
             <FileUp className="size-6" />
@@ -104,7 +104,7 @@ export function ImageTool({ tool }: { tool: Tool }) {
 
         <ResultPanel title="النتيجة">
           {outUrl && <img src={outUrl} alt="الصورة الناتجة" className="mx-auto mb-4 max-h-72 rounded-2xl object-contain" />}
-          <pre className="rounded-2xl bg-[var(--surface-2)]/60 p-4 text-sm leading-8 whitespace-pre-wrap">
+          <pre className="tool-surface p-4 text-sm leading-8 whitespace-pre-wrap">
             {log || "ستظهر تفاصيل المعالجة هنا."}
           </pre>
           <button type="button" onClick={run} disabled={busy} className="btn-hero mt-5 inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold disabled:opacity-60">

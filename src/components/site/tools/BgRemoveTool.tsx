@@ -92,7 +92,7 @@ export function BgRemoveTool({ tool }: { tool: Tool }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
       <section className="space-y-6">
-        <div className="glass rounded-3xl p-5 sm:p-6">
+        <div className="tool-panel p-5 sm:p-6">
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
@@ -101,7 +101,7 @@ export function BgRemoveTool({ tool }: { tool: Tool }) {
               e.preventDefault();
               pick(e.dataTransfer.files?.[0]);
             }}
-            className="flex min-h-40 w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-[var(--surface-2)]/50 p-6 text-center transition-colors duration-300 hover:border-primary/60"
+            className="flex min-h-40 w-full flex-col items-center justify-center gap-3 tool-dropzone p-6 text-center transition-colors duration-300 hover:border-primary/60"
           >
             <FileUp className="size-7 text-accent" aria-hidden />
             <span className="text-sm font-bold">
@@ -137,7 +137,7 @@ export function BgRemoveTool({ tool }: { tool: Tool }) {
 
         <ResultPanel title="النتيجة">
           <div className="grid gap-4 sm:grid-cols-2">
-            <figure className="rounded-2xl bg-[var(--surface-2)]/60 p-3">
+            <figure className="tool-surface p-3">
               <figcaption className="mb-2 text-xs text-muted-foreground">الصورة الأصلية</figcaption>
               {src ? (
                 <img src={src} alt="الصورة الأصلية قبل إزالة الخلفية" className="max-h-64 w-full rounded-xl object-contain" />
@@ -145,7 +145,7 @@ export function BgRemoveTool({ tool }: { tool: Tool }) {
                 <p className="py-10 text-center text-sm text-muted-foreground">لا توجد صورة بعد</p>
               )}
             </figure>
-            <figure className="rounded-2xl bg-[var(--surface-2)]/60 p-3">
+            <figure className="tool-surface p-3">
               <figcaption className="mb-2 text-xs text-muted-foreground">بعد إزالة الخلفية</figcaption>
               {outUrl ? (
                 <img
@@ -168,7 +168,7 @@ export function BgRemoveTool({ tool }: { tool: Tool }) {
             type="button"
             disabled={!outBlob}
             onClick={() => outBlob && downloadBlob(outBlob, `${tool.slug}-${stamp()}.png`)}
-            className="glass-soft mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold transition-transform duration-300 hover:-translate-y-0.5 disabled:opacity-50"
+            className="tool-action mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold transition-transform duration-300 hover:-translate-y-0.5 disabled:opacity-50"
           >
             تحميل الصورة PNG
           </button>
