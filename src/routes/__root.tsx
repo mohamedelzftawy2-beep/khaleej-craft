@@ -120,7 +120,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var m=localStorage.getItem('easytools-theme')||'dark';var d=m==='auto'?window.matchMedia('(prefers-color-scheme: dark)').matches:m==='dark';var r=document.documentElement;r.classList.toggle('dark',d);r.classList.toggle('light',!d);r.style.colorScheme=d?'dark':'light';}catch(e){}})();`,
+            __html: `(function(){try{var m=localStorage.getItem('easytools-theme')||'dark';if(m!=='light'&&m!=='dark'&&m!=='dual')m='dark';var r=document.documentElement;r.classList.toggle('dark',m==='dark');r.classList.toggle('light',m==='light');r.classList.toggle('dual',m==='dual');r.style.colorScheme=m==='light'?'light':'dark';}catch(e){}})();`,
           }}
         />
       </head>
