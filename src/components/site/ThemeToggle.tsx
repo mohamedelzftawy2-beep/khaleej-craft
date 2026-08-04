@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 const options: { mode: ThemeMode; label: string; icon: typeof Sun }[] = [
   { mode: "light", label: "فاتح", icon: Sun },
   { mode: "dark", label: "داكن", icon: Moon },
-  { mode: "dual", label: "مزدوج (بنفسجي + فيروزي)", icon: Contrast },
+  { mode: "dual", label: "مزدوج (بنفسجي + أحمر)", icon: Contrast },
 ];
 
 export function ThemeToggle() {
