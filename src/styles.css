@@ -182,6 +182,68 @@
   --shadow-glow: 0 20px 60px -22px color-mix(in oklab, var(--primary) 55%, transparent);
 }
 
+/* المزدوج: ثنائية لونية متناسقة — بنفسجي + فيروزي على قاعدة ليلية مزرقة */
+.dual {
+  color-scheme: dark;
+
+  --background: oklch(0.18 0.035 250);
+  --foreground: oklch(0.97 0.01 210);
+
+  --surface: oklch(0.23 0.04 250);
+  --surface-2: oklch(0.27 0.045 248);
+
+  --card: oklch(0.22 0.04 250);
+  --card-foreground: oklch(0.97 0.01 210);
+  --popover: oklch(0.23 0.04 250);
+  --popover-foreground: oklch(0.97 0.01 210);
+
+  --primary: oklch(0.6 0.21 292);
+  --primary-foreground: oklch(0.99 0 0);
+  --primary-glow: oklch(0.75 0.14 195);
+
+  --secondary: oklch(0.28 0.045 248);
+  --secondary-foreground: oklch(0.95 0.012 210);
+
+  --muted: oklch(0.26 0.04 250);
+  --muted-foreground: oklch(0.72 0.03 210);
+
+  --accent: oklch(0.74 0.14 195);
+  --accent-foreground: oklch(0.18 0.035 250);
+
+  --destructive: oklch(0.62 0.22 22);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --success: oklch(0.75 0.16 165);
+  --warning: oklch(0.8 0.15 82);
+  --info: oklch(0.74 0.13 210);
+  --pink: oklch(0.7 0.19 340);
+
+  --border: oklch(0.42 0.06 230 / 55%);
+  --input: oklch(0.4 0.06 230 / 65%);
+  --ring: oklch(0.68 0.16 250);
+
+  --gradient-primary: linear-gradient(135deg, var(--primary), var(--accent));
+  --gradient-hero: radial-gradient(
+      110% 80% at 82% 0%,
+      color-mix(in oklab, var(--primary) 30%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      95% 72% at 5% 12%,
+      color-mix(in oklab, var(--accent) 26%, transparent),
+      transparent 62%
+    );
+  --gradient-surface: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--surface) 92%, transparent),
+    color-mix(in oklab, var(--background) 90%, transparent)
+  );
+
+  --shadow-soft: 0 10px 30px -18px oklch(0 0 0 / 80%);
+  --shadow-card: 0 18px 45px -28px oklch(0 0 0 / 90%);
+  --shadow-glow: 0 20px 60px -22px color-mix(in oklab, var(--accent) 45%, transparent);
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
