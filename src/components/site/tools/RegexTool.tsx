@@ -93,7 +93,7 @@ export function RegexTool({ tool }: { tool: Tool }) {
 
         <ResultPanel title={`النتائج (${matches.length} تطابق)`}>
           {matches.length === 0 ? (
-            <p className="tool-surface p-4 text-sm text-muted-foreground">
+            <p className="tool-reveal tool-surface p-4 text-sm text-muted-foreground">
               {error ? "صحّح التعبير النمطي لعرض النتائج." : "لا توجد تطابقات."}
             </p>
           ) : (

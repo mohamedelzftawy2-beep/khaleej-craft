@@ -68,7 +68,7 @@ export function CalculatorTool({ tool }: { tool: Tool }) {
         </div>
 
         <ResultPanel>
-          <div dir="ltr" className="tool-surface p-5 text-2xl font-extrabold">
+          <div dir="ltr" className="tool-reveal tool-surface p-5 text-2xl font-extrabold">
             {result || "0"}
           </div>
           <ActionBar tool={tool} result={result} />
