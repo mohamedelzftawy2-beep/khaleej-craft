@@ -59,12 +59,16 @@ export function TextTool({ tool }: { tool: Tool }) {
         </div>
 
         <ResultPanel>
-          <pre
-            dir="auto"
-            className="max-h-96 overflow-auto tool-surface p-4 text-sm leading-8 whitespace-pre-wrap"
-          >
-            {result || "ستظهر النتيجة هنا بعد تنفيذ الأداة."}
-          </pre>
+          {busy ? (
+            <TextSkeleton lines={6} />
+          ) : (
+            <pre
+              dir="auto"
+              className="tool-reveal max-h-96 overflow-auto tool-surface p-4 text-sm leading-8 whitespace-pre-wrap"
+            >
+              {result || "ستظهر النتيجة هنا بعد تنفيذ الأداة."}
+            </pre>
+          )}
           <ActionBar tool={tool} result={result} ext={spec.outputExt ?? "txt"} />
         </ResultPanel>
       </section>
