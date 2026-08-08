@@ -3,7 +3,7 @@ import { Copy, FingerprintPattern as Fingerprint, RefreshCw, Settings2 } from "l
 import { toast } from "sonner";
 import type { Tool } from "@/lib/tools-data";
 import { copyResult, shareResult } from "@/lib/tool-actions";
-import { ResultPanel, SidePanel, fieldClass } from "./ToolShell";
+import { ResultPanel, SidePanel, Spinner, TextSkeleton, fieldClass } from "./ToolShell";
 
 const HEX = "0123456789abcdef";
 
