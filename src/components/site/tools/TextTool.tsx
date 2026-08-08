@@ -52,7 +52,7 @@ export function TextTool({ tool }: { tool: Tool }) {
               disabled={busy}
               className="btn-hero inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold disabled:opacity-60"
             >
-              <Play className="size-4" />
+              {busy ? <Spinner /> : <Play className="size-4" />}
               {busy ? "جارٍ المعالجة..." : "تنفيذ الأداة"}
             </button>
           </div>
