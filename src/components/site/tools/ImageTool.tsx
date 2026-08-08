@@ -3,7 +3,7 @@ import { FileUp, Play, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import { downloadBlob, stamp } from "@/lib/tool-actions";
 import type { Tool } from "@/lib/tools-data";
-import { ResultPanel, SidePanel, fieldClass } from "./ToolShell";
+import { BlockSkeleton, ResultPanel, SidePanel, Spinner, TextSkeleton, fieldClass } from "./ToolShell";
 
 export function ImageTool({ tool }: { tool: Tool }) {
   const isCrop = tool.slug === "image-crop";
@@ -103,12 +103,21 @@ export function ImageTool({ tool }: { tool: Tool }) {
         </div>
 
         <ResultPanel title="النتيجة">
-          {outUrl && <img src={outUrl} alt="الصورة الناتجة" className="mx-auto mb-4 max-h-72 rounded-2xl object-contain" />}
-          <pre className="tool-surface p-4 text-sm leading-8 whitespace-pre-wrap">
-            {log || "ستظهر تفاصيل المعالجة هنا."}
-          </pre>
+          {busy ? (
+            <>
+              <BlockSkeleton className="mx-auto mb-4 h-56 max-w-md" label="جارٍ معالجة الصورة..." />
+              <TextSkeleton lines={3} />
+            </>
+          ) : (
+            <>
+              {outUrl && <img src={outUrl} alt="الصورة الناتجة" className="tool-reveal mx-auto mb-4 max-h-72 rounded-2xl object-contain" />}
+              <pre className="tool-reveal tool-surface p-4 text-sm leading-8 whitespace-pre-wrap">
+                {log || "ستظهر تفاصيل المعالجة هنا."}
+              </pre>
+            </>
+          )}
           <button type="button" onClick={run} disabled={busy} className="btn-hero mt-5 inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold disabled:opacity-60">
-            <Play className="size-4" /> {busy ? "جارٍ المعالجة..." : "تنفيذ وتحميل الصورة"}
+            {busy ? <Spinner /> : <Play className="size-4" />} {busy ? "جارٍ المعالجة..." : "تنفيذ وتحميل الصورة"}
           </button>
         </ResultPanel>
       </section>

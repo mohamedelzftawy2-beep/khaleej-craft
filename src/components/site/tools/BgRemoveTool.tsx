@@ -3,7 +3,7 @@ import { FileUp, ImageOff, Play, Settings2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { downloadBlob, stamp } from "@/lib/tool-actions";
 import type { Tool } from "@/lib/tools-data";
-import { ResultPanel, SidePanel, fieldClass } from "./ToolShell";
+import { BlockSkeleton, ResultPanel, SidePanel, Spinner, fieldClass } from "./ToolShell";
 
 const BG_OPTIONS = [
   { value: "transparent", label: "خلفية شفافة (PNG)" },
@@ -125,7 +125,7 @@ export function BgRemoveTool({ tool }: { tool: Tool }) {
             disabled={busy}
             className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5 disabled:opacity-60"
           >
-            <Play className="size-4" aria-hidden />
+            {busy ? <Spinner /> : <Play className="size-4" aria-hidden />}
             {busy ? "جارٍ المعالجة..." : "إزالة الخلفية"}
           </button>
           {progress && (
