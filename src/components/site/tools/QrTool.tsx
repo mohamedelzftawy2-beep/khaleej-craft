@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import { toast } from "sonner";
 import { downloadBlob, shareResult, stamp } from "@/lib/tool-actions";
 import type { Tool } from "@/lib/tools-data";
-import { ResultPanel, SidePanel, fieldClass } from "./ToolShell";
+import { BlockSkeleton, ResultPanel, SidePanel, fieldClass } from "./ToolShell";
 
 export function QrTool({ tool }: { tool: Tool }) {
   const [text, setText] = useState("https://easytools.app");
@@ -14,22 +14,29 @@ export function QrTool({ tool }: { tool: Tool }) {
   const [light, setLight] = useState("#ffffff");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
+  const [rendering, setRendering] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     if (!text.trim()) {
       setReady(false);
+      setRendering(false);
       return;
     }
-    QRCode.toCanvas(canvas, text, {
-      width: size,
-      margin: 2,
-      errorCorrectionLevel: level,
-      color: { dark, light },
-    })
-      .then(() => setReady(true))
-      .catch(() => setReady(false));
+    setRendering(true);
+    const t = window.setTimeout(() => {
+      QRCode.toCanvas(canvas, text, {
+        width: size,
+        margin: 2,
+        errorCorrectionLevel: level,
+        color: { dark, light },
+      })
+        .then(() => setReady(true))
+        .catch(() => setReady(false))
+        .finally(() => setRendering(false));
+    }, 250);
+    return () => window.clearTimeout(t);
   }, [text, size, level, dark, light]);
 
   const download = (type: "png" | "svg") => {
@@ -67,7 +74,8 @@ export function QrTool({ tool }: { tool: Tool }) {
         </div>
 
         <ResultPanel title="رمز QR">
-          <div className="grid place-items-center tool-surface p-6">
+          {rendering && <BlockSkeleton className="mx-auto h-64 max-w-64" label="جارٍ توليد الرمز..." />}
+          <div className={`grid place-items-center tool-surface p-6 ${rendering ? "hidden" : "tool-reveal"}`}>
             <canvas ref={canvasRef} className="max-w-full rounded-xl" />
             {!ready && <p className="mt-3 text-xs text-muted-foreground">أدخل محتوى لعرض الرمز.</p>}
           </div>

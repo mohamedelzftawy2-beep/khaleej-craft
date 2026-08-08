@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { KeyRound, RefreshCw, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import type { Tool } from "@/lib/tools-data";
-import { ActionBar, ResultPanel, SidePanel, fieldClass } from "./ToolShell";
+import { ActionBar, ResultPanel, SidePanel, Spinner, TextSkeleton, fieldClass } from "./ToolShell";
 
 const SETS = {
   lower: "abcdefghijkmnopqrstuvwxyz",
@@ -16,6 +16,7 @@ export function PasswordTool({ tool }: { tool: Tool }) {
   const [use, setUse] = useState({ lower: true, upper: true, digits: true, symbols: true });
   const [count, setCount] = useState(1);
   const [result, setResult] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const pool = useMemo(
     () =>
@@ -31,16 +32,20 @@ export function PasswordTool({ tool }: { tool: Tool }) {
       toast.error("اختر نوع أحرف واحد على الأقل");
       return;
     }
-    const lines: string[] = [];
-    for (let n = 0; n < count; n++) {
-      const arr = new Uint32Array(length);
-      crypto.getRandomValues(arr);
-      let out = "";
-      for (let i = 0; i < length; i++) out += pool[arr[i] % pool.length];
-      lines.push(out);
-    }
-    setResult(lines.join("\n"));
-    toast.success("تم توليد كلمة المرور", { description: `${count} كلمة بطول ${length} حرفاً.` });
+    setBusy(true);
+    window.setTimeout(() => {
+      const lines: string[] = [];
+      for (let n = 0; n < count; n++) {
+        const arr = new Uint32Array(length);
+        crypto.getRandomValues(arr);
+        let out = "";
+        for (let i = 0; i < length; i++) out += pool[arr[i] % pool.length];
+        lines.push(out);
+      }
+      setResult(lines.join("\n"));
+      setBusy(false);
+      toast.success("تم توليد كلمة المرور", { description: `${count} كلمة بطول ${length} حرفاً.` });
+    }, 320);
   };
 
   useEffect(() => {
@@ -55,9 +60,13 @@ export function PasswordTool({ tool }: { tool: Tool }) {
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
       <section className="space-y-6">
         <ResultPanel title="كلمات المرور المولّدة">
-          <pre className="max-h-80 overflow-auto tool-surface p-4 text-base leading-9 tracking-wide whitespace-pre-wrap" dir="ltr">
-            {result || "اضغط توليد لإنشاء كلمة مرور."}
-          </pre>
+          {busy ? (
+            <TextSkeleton lines={Math.min(Math.max(count, 1), 6)} label="جارٍ توليد كلمات المرور..." />
+          ) : (
+            <pre className="tool-reveal max-h-80 overflow-auto tool-surface p-4 text-base leading-9 tracking-wide whitespace-pre-wrap" dir="ltr">
+              {result || "اضغط توليد لإنشاء كلمة مرور."}
+            </pre>
+          )}
           <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
             <span>الإنتروبيا: {entropy} بت</span>
             <span>·</span>
@@ -67,9 +76,10 @@ export function PasswordTool({ tool }: { tool: Tool }) {
             <button
               type="button"
               onClick={generate}
-              className="btn-hero inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold"
+              disabled={busy}
+              className="btn-hero inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold disabled:opacity-60"
             >
-              <RefreshCw className="size-4" /> توليد جديد
+              {busy ? <Spinner /> : <RefreshCw className="size-4" />} {busy ? "جارٍ التوليد..." : "توليد جديد"}
             </button>
           </div>
           <ActionBar tool={tool} result={result} />

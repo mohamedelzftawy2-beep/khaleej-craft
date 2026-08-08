@@ -3,7 +3,7 @@ import { FileUp, ImageOff, Play, Settings2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { downloadBlob, stamp } from "@/lib/tool-actions";
 import type { Tool } from "@/lib/tools-data";
-import { ResultPanel, SidePanel, fieldClass } from "./ToolShell";
+import { BlockSkeleton, ResultPanel, SidePanel, Spinner, fieldClass } from "./ToolShell";
 
 const BG_OPTIONS = [
   { value: "transparent", label: "خلفية شفافة (PNG)" },
@@ -125,7 +125,7 @@ export function BgRemoveTool({ tool }: { tool: Tool }) {
             disabled={busy}
             className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground transition-transform duration-300 hover:-translate-y-0.5 disabled:opacity-60"
           >
-            <Play className="size-4" aria-hidden />
+            {busy ? <Spinner /> : <Play className="size-4" aria-hidden />}
             {busy ? "جارٍ المعالجة..." : "إزالة الخلفية"}
           </button>
           {progress && (
@@ -147,11 +147,13 @@ export function BgRemoveTool({ tool }: { tool: Tool }) {
             </figure>
             <figure className="tool-surface p-3">
               <figcaption className="mb-2 text-xs text-muted-foreground">بعد إزالة الخلفية</figcaption>
-              {outUrl ? (
+              {busy ? (
+                <BlockSkeleton className="h-56" label="جارٍ إزالة الخلفية..." />
+              ) : outUrl ? (
                 <img
                   src={outUrl}
                   alt="الصورة بعد إزالة الخلفية"
-                  className="max-h-64 w-full rounded-xl object-contain"
+                  className="tool-reveal max-h-64 w-full rounded-xl object-contain"
                   style={{
                     backgroundImage:
                       "linear-gradient(45deg,rgba(255,255,255,.12) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.12) 75%),linear-gradient(45deg,rgba(255,255,255,.12) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.12) 75%)",

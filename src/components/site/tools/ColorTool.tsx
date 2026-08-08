@@ -132,7 +132,7 @@ export function ColorTool({ tool }: { tool: Tool }) {
         </div>
 
         <ResultPanel title="أكواد اللون">
-          <pre dir="ltr" className="tool-surface p-4 text-sm leading-8">
+          <pre dir="ltr" className="tool-reveal tool-surface p-4 text-sm leading-8">
             {result}
           </pre>
           <ActionBar tool={tool} result={result} />

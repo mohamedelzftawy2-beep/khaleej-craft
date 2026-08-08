@@ -84,3 +84,34 @@ export function SidePanel({ title, icon, children }: { title: string; icon: Reac
 
 export const fieldClass =
   "min-h-11 tool-field px-4 py-2.5 text-base sm:text-sm";
+
+/** خطوط هيكلية ناعمة تظهر أثناء المعالجة */
+export function TextSkeleton({ lines = 5, label = "جارٍ تجهيز النتيجة..." }: { lines?: number; label?: string }) {
+  const widths = ["100%", "92%", "78%", "96%", "64%", "88%", "72%"];
+  return (
+    <div className="tool-surface space-y-3 p-4" role="status" aria-live="polite" aria-busy="true">
+      {Array.from({ length: lines }).map((_, i) => (
+        <div key={i} className="tool-skeleton h-3.5" style={{ width: widths[i % widths.length] }} />
+      ))}
+      <span className="sr-only">{label}</span>
+    </div>
+  );
+}
+
+export function BlockSkeleton({ className = "h-48", label = "جارٍ التحميل..." }: { className?: string; label?: string }) {
+  return (
+    <div className="tool-surface p-4" role="status" aria-live="polite" aria-busy="true">
+      <div className={`tool-skeleton w-full ${className}`} />
+      <span className="sr-only">{label}</span>
+    </div>
+  );
+}
+
+export function Spinner({ className = "size-4" }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`inline-block ${className} animate-spin rounded-full border-2 border-current border-t-transparent`}
+    />
+  );
+}

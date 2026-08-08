@@ -3,7 +3,7 @@ import { Play, Settings2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { textToolSpecs } from "@/lib/text-tools";
 import type { Tool } from "@/lib/tools-data";
-import { ActionBar, ResultPanel, SidePanel, fieldClass } from "./ToolShell";
+import { ActionBar, ResultPanel, SidePanel, Spinner, TextSkeleton, fieldClass } from "./ToolShell";
 
 export function TextTool({ tool }: { tool: Tool }) {
   const spec = textToolSpecs[tool.slug];
@@ -52,19 +52,23 @@ export function TextTool({ tool }: { tool: Tool }) {
               disabled={busy}
               className="btn-hero inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold disabled:opacity-60"
             >
-              <Play className="size-4" />
+              {busy ? <Spinner /> : <Play className="size-4" />}
               {busy ? "جارٍ المعالجة..." : "تنفيذ الأداة"}
             </button>
           </div>
         </div>
 
         <ResultPanel>
-          <pre
-            dir="auto"
-            className="max-h-96 overflow-auto tool-surface p-4 text-sm leading-8 whitespace-pre-wrap"
-          >
-            {result || "ستظهر النتيجة هنا بعد تنفيذ الأداة."}
-          </pre>
+          {busy ? (
+            <TextSkeleton lines={6} />
+          ) : (
+            <pre
+              dir="auto"
+              className="tool-reveal max-h-96 overflow-auto tool-surface p-4 text-sm leading-8 whitespace-pre-wrap"
+            >
+              {result || "ستظهر النتيجة هنا بعد تنفيذ الأداة."}
+            </pre>
+          )}
           <ActionBar tool={tool} result={result} ext={spec.outputExt ?? "txt"} />
         </ResultPanel>
       </section>

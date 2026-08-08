@@ -500,3 +500,34 @@
     background: color-mix(in oklab, var(--surface-2) 65%, transparent);
   }
 }
+
+@keyframes tool-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes tool-reveal {
+  0% { opacity: 0; transform: translateY(6px) scale(0.995); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@utility tool-skeleton {
+  border-radius: var(--radius-xl);
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--surface-2) 70%, transparent) 0%,
+    color-mix(in oklab, var(--primary) 16%, var(--surface-2)) 45%,
+    color-mix(in oklab, var(--surface-2) 70%, transparent) 90%
+  );
+  background-size: 200% 100%;
+  animation: tool-shimmer 1.5s linear infinite;
+}
+
+@utility tool-reveal {
+  animation: tool-reveal 0.35s var(--ease-smooth, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-skeleton { animation-duration: 3s; }
+  .tool-reveal { animation: none; }
+}

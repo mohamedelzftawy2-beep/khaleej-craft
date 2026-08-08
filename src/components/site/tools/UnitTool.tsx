@@ -84,7 +84,7 @@ export function UnitTool({ tool }: { tool: Tool }) {
         </div>
 
         <ResultPanel>
-          <div className="tool-surface p-5 text-lg font-extrabold">
+          <div className="tool-reveal tool-surface p-5 text-lg font-extrabold">
             {output || "أدخل قيمة رقمية صالحة."}
           </div>
           <ActionBar tool={tool} result={output} />

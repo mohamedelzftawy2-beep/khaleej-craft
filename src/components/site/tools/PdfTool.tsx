@@ -3,7 +3,7 @@ import { FileUp, Play, Settings2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { downloadBlob, stamp } from "@/lib/tool-actions";
 import type { Tool } from "@/lib/tools-data";
-import { ResultPanel, SidePanel, fieldClass } from "./ToolShell";
+import { ResultPanel, SidePanel, Spinner, TextSkeleton, fieldClass } from "./ToolShell";
 
 export function PdfTool({ tool }: { tool: Tool }) {
   const [files, setFiles] = useState<File[]>([]);
@@ -134,11 +134,15 @@ export function PdfTool({ tool }: { tool: Tool }) {
         </div>
 
         <ResultPanel title="حالة المعالجة">
-          <pre className="tool-surface p-4 text-sm leading-8 whitespace-pre-wrap">
-            {log || "ستظهر تفاصيل العملية هنا بعد التنفيذ."}
-          </pre>
+          {busy ? (
+            <TextSkeleton lines={4} label="جارٍ معالجة الملفات..." />
+          ) : (
+            <pre className="tool-reveal tool-surface p-4 text-sm leading-8 whitespace-pre-wrap">
+              {log || "ستظهر تفاصيل العملية هنا بعد التنفيذ."}
+            </pre>
+          )}
           <button type="button" onClick={run} disabled={busy} className="btn-hero mt-5 inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold disabled:opacity-60">
-            <Play className="size-4" /> {busy ? "جارٍ المعالجة..." : "تنفيذ وتحميل الناتج"}
+            {busy ? <Spinner /> : <Play className="size-4" />} {busy ? "جارٍ المعالجة..." : "تنفيذ وتحميل الناتج"}
           </button>
         </ResultPanel>
       </section>
