@@ -3,7 +3,7 @@ import { Play, Settings2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { textToolSpecs } from "@/lib/text-tools";
 import type { Tool } from "@/lib/tools-data";
-import { ActionBar, ResultPanel, SidePanel, fieldClass } from "./ToolShell";
+import { ActionBar, ResultPanel, SidePanel, Spinner, TextSkeleton, fieldClass } from "./ToolShell";
 
 export function TextTool({ tool }: { tool: Tool }) {
   const spec = textToolSpecs[tool.slug];
