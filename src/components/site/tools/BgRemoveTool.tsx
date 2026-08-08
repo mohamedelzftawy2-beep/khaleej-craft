@@ -147,11 +147,13 @@ export function BgRemoveTool({ tool }: { tool: Tool }) {
             </figure>
             <figure className="tool-surface p-3">
               <figcaption className="mb-2 text-xs text-muted-foreground">بعد إزالة الخلفية</figcaption>
-              {outUrl ? (
+              {busy ? (
+                <BlockSkeleton className="h-56" label="جارٍ إزالة الخلفية..." />
+              ) : outUrl ? (
                 <img
                   src={outUrl}
                   alt="الصورة بعد إزالة الخلفية"
-                  className="max-h-64 w-full rounded-xl object-contain"
+                  className="tool-reveal max-h-64 w-full rounded-xl object-contain"
                   style={{
                     backgroundImage:
                       "linear-gradient(45deg,rgba(255,255,255,.12) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.12) 75%),linear-gradient(45deg,rgba(255,255,255,.12) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.12) 75%)",
