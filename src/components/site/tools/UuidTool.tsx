@@ -25,16 +25,21 @@ export function UuidTool({ tool }: { tool: Tool }) {
   const [uppercase, setUppercase] = useState(false);
   const [hyphens, setHyphens] = useState(true);
   const [result, setResult] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const generate = () => {
-    const lines: string[] = [];
-    for (let i = 0; i < count; i++) {
-      let id = uuidv4();
-      if (!hyphens) id = id.replace(/-/g, "");
-      if (uppercase) id = id.toUpperCase();
-      lines.push(id);
-    }
-    setResult(lines.join("\n"));
+    setBusy(true);
+    window.setTimeout(() => {
+      const lines: string[] = [];
+      for (let i = 0; i < count; i++) {
+        let id = uuidv4();
+        if (!hyphens) id = id.replace(/-/g, "");
+        if (uppercase) id = id.toUpperCase();
+        lines.push(id);
+      }
+      setResult(lines.join("\n"));
+      setBusy(false);
+    }, 300);
   };
 
   useEffect(() => {
