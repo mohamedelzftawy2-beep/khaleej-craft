@@ -16,6 +16,7 @@ export function PasswordTool({ tool }: { tool: Tool }) {
   const [use, setUse] = useState({ lower: true, upper: true, digits: true, symbols: true });
   const [count, setCount] = useState(1);
   const [result, setResult] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const pool = useMemo(
     () =>
@@ -31,16 +32,20 @@ export function PasswordTool({ tool }: { tool: Tool }) {
       toast.error("اختر نوع أحرف واحد على الأقل");
       return;
     }
-    const lines: string[] = [];
-    for (let n = 0; n < count; n++) {
-      const arr = new Uint32Array(length);
-      crypto.getRandomValues(arr);
-      let out = "";
-      for (let i = 0; i < length; i++) out += pool[arr[i] % pool.length];
-      lines.push(out);
-    }
-    setResult(lines.join("\n"));
-    toast.success("تم توليد كلمة المرور", { description: `${count} كلمة بطول ${length} حرفاً.` });
+    setBusy(true);
+    window.setTimeout(() => {
+      const lines: string[] = [];
+      for (let n = 0; n < count; n++) {
+        const arr = new Uint32Array(length);
+        crypto.getRandomValues(arr);
+        let out = "";
+        for (let i = 0; i < length; i++) out += pool[arr[i] % pool.length];
+        lines.push(out);
+      }
+      setResult(lines.join("\n"));
+      setBusy(false);
+      toast.success("تم توليد كلمة المرور", { description: `${count} كلمة بطول ${length} حرفاً.` });
+    }, 320);
   };
 
   useEffect(() => {
