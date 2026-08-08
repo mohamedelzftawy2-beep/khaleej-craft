@@ -51,19 +51,24 @@ export function UuidTool({ tool }: { tool: Tool }) {
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
       <section className="space-y-6">
         <ResultPanel title="المعرّفات المولّدة">
-          <pre
-            dir="ltr"
-            className="max-h-80 overflow-auto tool-surface p-4 text-sm leading-9 tracking-wide whitespace-pre-wrap"
-          >
-            {result || "اضغط توليد لإنشاء معرّفات فريدة."}
-          </pre>
+          {busy ? (
+            <TextSkeleton lines={Math.min(Math.max(count, 1), 6)} label="جارٍ توليد المعرّفات..." />
+          ) : (
+            <pre
+              dir="ltr"
+              className="tool-reveal max-h-80 overflow-auto tool-surface p-4 text-sm leading-9 tracking-wide whitespace-pre-wrap"
+            >
+              {result || "اضغط توليد لإنشاء معرّفات فريدة."}
+            </pre>
+          )}
           <div className="mt-5 flex flex-wrap gap-3">
             <button
               type="button"
               onClick={generate}
-              className="btn-hero inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold"
+              disabled={busy}
+              className="btn-hero inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold disabled:opacity-60"
             >
-              <RefreshCw className="size-4" /> توليد جديد
+              {busy ? <Spinner /> : <RefreshCw className="size-4" />} {busy ? "جارٍ التوليد..." : "توليد جديد"}
             </button>
             <button
               type="button"
