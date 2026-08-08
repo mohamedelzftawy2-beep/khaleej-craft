@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { KeyRound, RefreshCw, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import type { Tool } from "@/lib/tools-data";
-import { ActionBar, ResultPanel, SidePanel, fieldClass } from "./ToolShell";
+import { ActionBar, ResultPanel, SidePanel, Spinner, TextSkeleton, fieldClass } from "./ToolShell";
 
 const SETS = {
   lower: "abcdefghijkmnopqrstuvwxyz",
