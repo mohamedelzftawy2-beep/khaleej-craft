@@ -74,7 +74,8 @@ export function QrTool({ tool }: { tool: Tool }) {
         </div>
 
         <ResultPanel title="رمز QR">
-          <div className="grid place-items-center tool-surface p-6">
+          {rendering && <BlockSkeleton className="mx-auto h-64 max-w-64" label="جارٍ توليد الرمز..." />}
+          <div className={`grid place-items-center tool-surface p-6 ${rendering ? "hidden" : "tool-reveal"}`}>
             <canvas ref={canvasRef} className="max-w-full rounded-xl" />
             {!ready && <p className="mt-3 text-xs text-muted-foreground">أدخل محتوى لعرض الرمز.</p>}
           </div>
