@@ -190,15 +190,23 @@ export function ZipTool({ tool }: { tool: Tool }) {
               {log || "ستظهر تفاصيل الأرشيف هنا بعد الضغط."}
             </pre>
           )}
-          <button
-            type="button"
-            onClick={run}
-            disabled={busy}
-            className="btn-hero mt-5 inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold disabled:opacity-60"
-          >
-            {busy ? <Spinner /> : <Play className="size-4" aria-hidden />} {busy ? "جارٍ الضغط..." : "إنشاء ملف ZIP وتحميله"}
-          </button>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={run}
+              disabled={busy}
+              className="btn-hero inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold disabled:opacity-60"
+            >
+              {busy ? <Spinner /> : <Play className="size-4" aria-hidden />} {busy ? "جارٍ الضغط..." : "إنشاء ملف ZIP وتحميله"}
+            </button>
+            {outUrl && (
+              <a href={outUrl} download={outName} className="tool-action inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold">
+                <FileArchive className="size-4" aria-hidden /> تنزيل الأرشيف
+              </a>
+            )}
+          </div>
         </ResultPanel>
+
       </section>
 
       <aside>
