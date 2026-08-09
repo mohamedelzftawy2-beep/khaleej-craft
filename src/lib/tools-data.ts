@@ -31,6 +31,7 @@ import {
   Regex,
   CalendarDays,
   ImageOff,
+  FolderArchive,
   type LucideIcon,
 } from "lucide-react";
 
