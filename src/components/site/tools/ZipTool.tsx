@@ -17,23 +17,73 @@ export function ZipTool({ tool }: { tool: Tool }) {
   const [name, setName] = useState("archive");
   const [busy, setBusy] = useState(false);
   const [log, setLog] = useState("");
+  const [outUrl, setOutUrl] = useState("");
+  const [outName, setOutName] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const dirRef = useRef<HTMLInputElement>(null);
 
   const totalSize = useMemo(() => entries.reduce((s, e) => s + e.file.size, 0), [entries]);
 
-  const add = (list: FileList | null) => {
-    if (!list?.length) return;
-    const next: Entry[] = Array.from(list).map((f) => ({
-      path: ((f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name).replace(/^\/+/, ""),
-      file: f,
-    }));
+  const merge = (next: Entry[]) => {
+    if (!next.length) return;
     setEntries((prev) => {
       const map = new Map(prev.map((e) => [e.path, e]));
       next.forEach((e) => map.set(e.path, e));
       return Array.from(map.values());
     });
     setLog("");
+    setOutUrl("");
+  };
+
+  const add = (list: FileList | null) => {
+    if (!list?.length) return;
+    merge(
+      Array.from(list).map((f) => ({
+        path: ((f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name).replace(/^\/+/, ""),
+        file: f,
+      })),
+    );
+  };
+
+  /** قراءة المجلدات المسحوبة بالكامل (بما فيها المجلدات الفرعية) */
+  const readEntry = async (entry: any, prefix = ""): Promise<Entry[]> => {
+    if (!entry) return [];
+    if (entry.isFile) {
+      const file: File = await new Promise((res, rej) => entry.file(res, rej));
+      return [{ path: `${prefix}${file.name}`, file }];
+    }
+    if (entry.isDirectory) {
+      const reader = entry.createReader();
+      const kids: any[] = [];
+      for (;;) {
+        const batch: any[] = await new Promise((res, rej) => reader.readEntries(res, rej));
+        if (!batch.length) break;
+        kids.push(...batch);
+      }
+      const nested = await Promise.all(kids.map((k) => readEntry(k, `${prefix}${entry.name}/`)));
+      return nested.flat();
+    }
+    return [];
+  };
+
+  const onDrop = async (e: React.DragEvent) => {
+    e.preventDefault();
+    const items = Array.from(e.dataTransfer.items || []);
+    const dirEntries = items
+      .map((it) => (typeof (it as any).webkitGetAsEntry === "function" ? (it as any).webkitGetAsEntry() : null))
+      .filter(Boolean);
+    if (dirEntries.length) {
+      try {
+        const all = (await Promise.all(dirEntries.map((en: any) => readEntry(en)))).flat();
+        if (all.length) {
+          merge(all);
+          return;
+        }
+      } catch {
+        /* تجاهل ونعود للطريقة العادية */
+      }
+    }
+    add(e.dataTransfer.files);
   };
 
   const run = async () => {
@@ -42,16 +92,21 @@ export function ZipTool({ tool }: { tool: Tool }) {
       return;
     }
     setBusy(true);
+    setOutUrl("");
     try {
+      const lvl = level as 0 | 6 | 9;
       const data: Zippable = {};
       for (const e of entries) {
-        data[e.path] = [new Uint8Array(await e.file.arrayBuffer()), { level: level as 0 | 6 | 9 }];
+        data[e.path] = [new Uint8Array(await e.file.arrayBuffer()), { level: lvl }];
       }
       const out: Uint8Array = await new Promise((res, rej) =>
-        zip(data, { level: level as 0 | 6 | 9 }, (err, d) => (err ? rej(err) : res(d))),
+        zip(data, { level: lvl }, (err, d) => (err ? rej(err) : res(d))),
       );
       const blob = new Blob([out as unknown as BlobPart], { type: "application/zip" });
-      downloadBlob(blob, `${name.trim() || "archive"}-${stamp()}.zip`);
+      const fileName = `${(name.trim() || "archive").replace(/[\\/:*?"<>|]/g, "-")}-${stamp()}.zip`;
+      setOutUrl(URL.createObjectURL(blob));
+      setOutName(fileName);
+      downloadBlob(blob, fileName);
       setLog(
         [
           `عدد الملفات: ${entries.length}`,
@@ -60,13 +115,14 @@ export function ZipTool({ tool }: { tool: Tool }) {
           `نسبة التوفير: ${Math.max(0, Math.round((1 - blob.size / (totalSize || 1)) * 100))}%`,
         ].join("\n"),
       );
-      toast.success("تم إنشاء ملف ZIP بنجاح", { description: "تم تنزيل الأرشيف على جهازك." });
+      toast.success("تم إنشاء ملف ZIP بنجاح", { description: "إن لم يبدأ التنزيل تلقائياً استخدم زر «تنزيل الأرشيف»." });
     } catch (e) {
       toast.error("تعذّر إنشاء الأرشيف", { description: (e as Error).message });
     } finally {
       setBusy(false);
     }
   };
+
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
