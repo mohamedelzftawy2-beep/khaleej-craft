@@ -129,10 +129,7 @@ export function ZipTool({ tool }: { tool: Tool }) {
       <section className="space-y-6">
         <div
           onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            add(e.dataTransfer.files);
-          }}
+          onDrop={onDrop}
           className="tool-dropzone p-10 text-center"
         >
           <span className="btn-hero mx-auto grid size-14 place-items-center rounded-2xl">
