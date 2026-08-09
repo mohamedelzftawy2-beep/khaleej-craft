@@ -380,6 +380,16 @@ export const tools: Tool[] = [
     tone: "text-info",
     popular: true,
   },
+  {
+    slug: "zip-compress",
+    title: "ضغط الملفات إلى ZIP",
+    description: "اضغط عدة ملفات أو مجلداً كاملاً في أرشيف ZIP واحد داخل متصفحك دون رفعها.",
+    category: "convert",
+    icon: FolderArchive,
+    tone: "text-warning",
+    popular: true,
+    needsUpload: true,
+  },
 ];
 
 export const getCategory = (slug: CategorySlug) => categories.find((c) => c.slug === slug)!;
