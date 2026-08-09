@@ -13,11 +13,13 @@ import { PasswordStrengthTool } from "./tools/PasswordStrengthTool";
 import { RegexTool } from "./tools/RegexTool";
 import { BgRemoveTool } from "./tools/BgRemoveTool";
 import { AgeTool } from "./tools/AgeTool";
+import { ZipTool } from "./tools/ZipTool";
 
 const PDF_TOOLS = ["merge-pdf", "split-pdf", "compress-pdf", "image-to-pdf"];
 const IMAGE_TOOLS = ["image-compress", "image-crop"];
 
 export function ToolWorkspace({ tool }: { tool: Tool }) {
+  if (tool.slug === "zip-compress") return <ZipTool tool={tool} />;
   if (tool.slug === "bg-remove") return <BgRemoveTool tool={tool} />;
   if (tool.slug === "age-calculator") return <AgeTool tool={tool} />;
   if (tool.slug === "password-generator") return <PasswordTool tool={tool} />;
