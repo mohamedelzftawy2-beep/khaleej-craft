@@ -31,6 +31,7 @@ import {
   Regex,
   CalendarDays,
   ImageOff,
+  FolderArchive,
   type LucideIcon,
 } from "lucide-react";
 
@@ -378,6 +379,16 @@ export const tools: Tool[] = [
     icon: CalendarDays,
     tone: "text-info",
     popular: true,
+  },
+  {
+    slug: "zip-compress",
+    title: "ضغط الملفات إلى ZIP",
+    description: "اضغط عدة ملفات أو مجلداً كاملاً في أرشيف ZIP واحد داخل متصفحك دون رفعها.",
+    category: "convert",
+    icon: FolderArchive,
+    tone: "text-warning",
+    popular: true,
+    needsUpload: true,
   },
 ];
 
