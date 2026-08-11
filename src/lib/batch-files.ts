@@ -123,3 +123,10 @@ export const swapExt = (path: string, ext: string) => path.replace(/\.[^./\\]+$/
 
 export const fmtSize = (n: number) =>
   n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(2)} ميجابايت` : `${(n / 1024).toFixed(1)} كيلوبايت`;
+
+export const isPdfFile = (f: File) =>
+  f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+
+export const isTextFile = (f: File) =>
+  f.type.startsWith("text/") ||
+  /\.(txt|md|csv|json|xml|html?|css|js|ts|tsx|jsx|yml|yaml|log|srt|sql)$/i.test(f.name);
