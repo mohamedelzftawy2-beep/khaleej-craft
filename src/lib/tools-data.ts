@@ -32,10 +32,19 @@ import {
   CalendarDays,
   ImageOff,
   FolderArchive,
+  Percent,
+  Timer,
+  ListTodo,
+  FileSearch,
+  Shuffle,
+  Database,
+  Ruler,
+  Weight,
+  Thermometer,
   type LucideIcon,
 } from "lucide-react";
 
-export type CategorySlug = "pdf" | "image" | "text" | "developer" | "convert" | "security";
+export type CategorySlug = "pdf" | "image" | "text" | "developer" | "convert" | "security" | "math" | "time" | "productivity" | "file";
 
 export interface Tool {
   slug: string;
@@ -112,6 +121,42 @@ export const categories: Category[] = [
     description: "كلمات مرور قوية وفحص الروابط والتشفير وحماية الخصوصية.",
     icon: ShieldCheck,
     tone: "text-info",
+  },
+  {
+    slug: "math",
+    path: "/tools",
+    title: "الحاسبات",
+    short: "الحساب",
+    description: "حاسبات يومية للنسب والخصومات والإكراميات والأرقام العشوائية.",
+    icon: Calculator,
+    tone: "text-primary-glow",
+  },
+  {
+    slug: "time",
+    path: "/tools",
+    title: "الوقت والتاريخ",
+    short: "الوقت",
+    description: "أدوات للوقت والتواريخ والمؤقتات والتحويلات الزمنية.",
+    icon: Timer,
+    tone: "text-info",
+  },
+  {
+    slug: "productivity",
+    path: "/tools",
+    title: "الإنتاجية",
+    short: "الإنتاجية",
+    description: "قوائم مهام وملاحظات واختيارات عشوائية محلية وسريعة.",
+    icon: ListTodo,
+    tone: "text-success",
+  },
+  {
+    slug: "file",
+    path: "/tools",
+    title: "الملفات والمستندات",
+    short: "الملفات",
+    description: "قراءة الملفات النصية ومعلومات الملفات وتحويلات CSV محلياً.",
+    icon: FileSearch,
+    tone: "text-accent",
   },
 ];
 
@@ -390,6 +435,44 @@ export const tools: Tool[] = [
     popular: true,
     needsUpload: true,
   },
+  {
+    slug: "bmi-calculator",
+    title: "حاسبة مؤشر كتلة الجسم",
+    description: "احسب BMI وتعرّف على نطاق الوزن الصحي بناءً على الطول والوزن.",
+    category: "math",
+    icon: Calculator,
+    tone: "text-info",
+    popular: true,
+  },
+  {
+    slug: "date-difference",
+    title: "حاسبة الفرق بين تاريخين",
+    description: "احسب الفرق بين أي تاريخين بالأيام والأسابيع والأشهر التقريبية.",
+    category: "time",
+    icon: CalendarDays,
+    tone: "text-primary-glow",
+  },
+  {
+    slug: "uppercase-converter",
+    title: "تحويل النص إلى أحرف كبيرة",
+    description: "حوّل النص الإنجليزي أو المختلط إلى أحرف كبيرة فوراً.",
+    category: "text",
+    icon: Type,
+    tone: "text-accent",
+  },
+  { slug: "percentage-calculator", title: "حاسبة النسبة المئوية", description: "احسب النسب والزيادة والنقصان بين قيمتين بسرعة.", category: "math", icon: Percent, tone: "text-primary-glow", popular: true },
+  { slug: "discount-calculator", title: "حاسبة الخصم", description: "اعرف السعر بعد الخصم ومقدار التوفير والضريبة إن وجدت.", category: "math", icon: Percent, tone: "text-success" },
+  { slug: "tip-calculator", title: "حاسبة الإكرامية", description: "قسّم الفاتورة واحسب الإكرامية لكل شخص بسهولة.", category: "math", icon: Calculator, tone: "text-warning" },
+  { slug: "random-number", title: "مولد أرقام عشوائية", description: "ولّد أرقاماً عشوائية ضمن مجال محدد مع خيارات فريدة.", category: "math", icon: Shuffle, tone: "text-accent" },
+  { slug: "sort-lines", title: "ترتيب الأسطر", description: "رتّب القوائم أبجدياً أو رقمياً مع دعم عكس الترتيب.", category: "text", icon: AlignLeft, tone: "text-info" },
+  { slug: "text-repeater", title: "مكرر النص", description: "كرر أي نص بعدد مرات محدد مع فاصل مخصص.", category: "text", icon: Repeat, tone: "text-pink" },
+  { slug: "json-to-csv", title: "تحويل JSON إلى CSV", description: "حوّل مصفوفات JSON إلى CSV قابل للنسخ والتحميل.", category: "file", icon: Table, tone: "text-warning", popular: true },
+  { slug: "file-size-converter", title: "محول أحجام الملفات", description: "حوّل بين B و KB و MB و GB و TB بدقة.", category: "file", icon: Database, tone: "text-success" },
+  { slug: "timestamp-converter", title: "محول Unix Timestamp", description: "حوّل الطابع الزمني إلى تاريخ مقروء والعكس.", category: "time", icon: Clock, tone: "text-info", popular: true },
+  { slug: "length-converter", title: "محول الطول", description: "حوّل بين المتر والكيلومتر والبوصة والقدم والميل.", category: "convert", icon: Ruler, tone: "text-primary-glow" },
+  { slug: "weight-converter", title: "محول الوزن", description: "حوّل بين الكيلوغرام والغرام والرطل والأونصة.", category: "convert", icon: Weight, tone: "text-success" },
+  { slug: "temperature-converter", title: "محول الحرارة", description: "حوّل بين Celsius و Fahrenheit و Kelvin.", category: "convert", icon: Thermometer, tone: "text-destructive" },
+  { slug: "random-picker", title: "الاختيار العشوائي", description: "اختر اسماً أو قراراً عشوائياً من قائمة عناصر.", category: "productivity", icon: Shuffle, tone: "text-accent" },
 ];
 
 export const getCategory = (slug: CategorySlug) => categories.find((c) => c.slug === slug)!;

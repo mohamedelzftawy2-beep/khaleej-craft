@@ -3,13 +3,16 @@ import { SlidersHorizontal, X } from "lucide-react";
 import { ToolAutocomplete } from "./ToolAutocomplete";
 import { ToolCard } from "./ToolCard";
 import { categories, type CategorySlug, type Tool } from "@/lib/tools-data";
+import { getFavoriteTools, getRecentTools } from "@/lib/tool-preferences";
 import { cn } from "@/lib/utils";
 
-type TypeFilter = "all" | "upload" | "instant" | "popular";
+type TypeFilter = "all" | "upload" | "instant" | "popular" | "favorites" | "recent";
 
 const typeFilters: { value: TypeFilter; label: string }[] = [
   { value: "all", label: "كل الأنواع" },
   { value: "popular", label: "الأكثر استخداماً" },
+  { value: "favorites", label: "المفضلة" },
+  { value: "recent", label: "المستخدمة مؤخراً" },
   { value: "upload", label: "تحتاج رفع ملف" },
   { value: "instant", label: "تعمل فوراً" },
 ];
@@ -47,6 +50,8 @@ export function ToolGrid({
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<CategorySlug | "all">("all");
   const [type, setType] = useState<TypeFilter>("all");
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [recent, setRecent] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
 
   // استرجاع الاختيار المحفوظ بعد الترطيب (hydration)
@@ -57,6 +62,20 @@ export function ToolGrid({
     if (saved.type) setType(saved.type);
     setReady(true);
   }, [storageKey]);
+
+  useEffect(() => {
+    const sync = () => {
+      setFavorites(getFavoriteTools());
+      setRecent(getRecentTools());
+    };
+    sync();
+    window.addEventListener("easytools:preferences-changed", sync);
+    window.addEventListener("easytools:stats-changed", sync);
+    return () => {
+      window.removeEventListener("easytools:preferences-changed", sync);
+      window.removeEventListener("easytools:stats-changed", sync);
+    };
+  }, []);
 
   useEffect(() => {
     if (!ready) return;
@@ -79,10 +98,15 @@ export function ToolGrid({
       if (withFilters && type === "upload" && !t.needsUpload) return false;
       if (withFilters && type === "instant" && t.needsUpload) return false;
       if (withFilters && type === "popular" && !t.popular) return false;
+      if (withFilters && type === "favorites" && !favorites.includes(t.slug)) return false;
+      if (withFilters && type === "recent" && !recent.includes(t.slug)) return false;
       if (!term) return true;
-      return (t.title + " " + t.description + " " + t.slug).toLowerCase().includes(term);
+      const category = categories.find((c) => c.slug === t.category);
+      return (t.title + " " + t.description + " " + t.slug + " " + category?.title + " " + category?.short)
+        .toLowerCase()
+        .includes(term);
     });
-  }, [items, q, cat, type, withFilters, withCategoryFilter]);
+  }, [items, q, cat, type, withFilters, withCategoryFilter, favorites, recent]);
 
   const hasActive = q.trim() !== "" || (withCategoryFilter && cat !== "all") || type !== "all";
 
@@ -176,9 +200,14 @@ export function ToolGrid({
       )}
 
       {filtered.length === 0 ? (
-        <p className="glass rounded-2xl px-6 py-12 text-center text-sm text-muted-foreground">
-          لا توجد أدوات مطابقة لبحثك.
-        </p>
+        <div className="glass rounded-2xl px-6 py-12 text-center">
+          <p className="text-base font-bold">{type === "favorites" ? "لم تضف أدوات إلى المفضلة بعد." : "لا توجد أدوات مطابقة لبحثك."}</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {type === "favorites"
+              ? "اضغط على النجمة داخل أي بطاقة لتظهر هنا بعد التحديث."
+              : "جرّب كلمة بحث مختلفة أو امسح الفلاتر الحالية."}
+          </p>
+        </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((t) => (
