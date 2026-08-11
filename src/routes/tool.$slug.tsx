@@ -5,6 +5,7 @@ import { SiteLayout } from "@/components/site/SiteLayout";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { ToolWorkspace } from "@/components/site/ToolWorkspace";
 import { getCategory, getTool, toolsByCategory } from "@/lib/tools-data";
+import { recordRecentTool } from "@/lib/tool-preferences";
 import { recordToolUsage } from "@/lib/usage-stats";
 
 export const Route = createFileRoute("/tool/$slug")({
@@ -34,6 +35,7 @@ function ToolPage() {
 
   useEffect(() => {
     recordToolUsage(slug);
+    recordRecentTool(slug);
   }, [slug]);
 
   const related = toolsByCategory(tool.category)

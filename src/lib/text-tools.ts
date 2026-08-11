@@ -142,6 +142,78 @@ export function evaluateExpression(expr: string): number {
 }
 
 export const textToolSpecs: Record<string, TextToolSpec> = {
+  "percentage-calculator": {
+    placeholder: "اكتب الرقم الأساسي (مثال: 250)",
+    options: [
+      { key: "percent", label: "النسبة %", type: "number", default: 15, min: -100000, max: 100000 },
+      { key: "mode", label: "العملية", type: "select", default: "of", options: [
+        { value: "of", label: "النسبة من الرقم" },
+        { value: "increase", label: "زيادة بنسبة" },
+        { value: "decrease", label: "نقصان بنسبة" },
+      ] },
+    ],
+    run: (input, o) => {
+      const value = Number(input);
+      const percent = Number(o.percent);
+      if (!Number.isFinite(value) || !Number.isFinite(percent)) throw new Error("أدخل أرقاماً صالحة");
+      const amount = (value * percent) / 100;
+      const final = o.mode === "increase" ? value + amount : o.mode === "decrease" ? value - amount : amount;
+      return [`القيمة الأصلية: ${value}`, `النسبة: ${percent}%`, `قيمة النسبة: ${amount}`, `النتيجة: ${final}`].join("\n");
+    },
+  },
+  "discount-calculator": {
+    placeholder: "السعر الأصلي (مثال: 199.99)",
+    options: [
+      { key: "discount", label: "الخصم %", type: "number", default: 20, min: 0, max: 100 },
+      { key: "tax", label: "الضريبة بعد الخصم %", type: "number", default: 0, min: 0, max: 100 },
+    ],
+    run: (input, o) => {
+      const price = Number(input);
+      if (!Number.isFinite(price) || price < 0) throw new Error("أدخل سعراً صالحاً");
+      const saved = price * (Number(o.discount) / 100);
+      const afterDiscount = price - saved;
+      const tax = afterDiscount * (Number(o.tax) / 100);
+      return [`السعر بعد الخصم: ${(afterDiscount + tax).toFixed(2)}`, `مقدار التوفير: ${saved.toFixed(2)}`, `الضريبة: ${tax.toFixed(2)}`].join("\n");
+    },
+  },
+  "tip-calculator": {
+    placeholder: "قيمة الفاتورة",
+    options: [
+      { key: "tip", label: "الإكرامية %", type: "number", default: 15, min: 0, max: 100 },
+      { key: "people", label: "عدد الأشخاص", type: "number", default: 1, min: 1, max: 100 },
+    ],
+    run: (input, o) => {
+      const bill = Number(input);
+      const people = Math.max(1, Number(o.people) || 1);
+      if (!Number.isFinite(bill) || bill < 0) throw new Error("أدخل قيمة فاتورة صالحة");
+      const tip = bill * (Number(o.tip) / 100);
+      const total = bill + tip;
+      return [`الإكرامية: ${tip.toFixed(2)}`, `الإجمالي: ${total.toFixed(2)}`, `نصيب كل شخص: ${(total / people).toFixed(2)}`].join("\n");
+    },
+  },
+  "random-number": {
+    placeholder: "اتركه فارغاً أو اكتب وصفاً اختيارياً",
+    options: [
+      { key: "min", label: "أقل رقم", type: "number", default: 1 },
+      { key: "max", label: "أكبر رقم", type: "number", default: 100 },
+      { key: "count", label: "العدد", type: "number", default: 5, min: 1, max: 100 },
+      { key: "unique", label: "بدون تكرار", type: "select", default: "yes", options: [{ value: "yes", label: "نعم" }, { value: "no", label: "لا" }] },
+    ],
+    run: (_input, o) => {
+      const min = Math.ceil(Number(o.min));
+      const max = Math.floor(Number(o.max));
+      const count = Math.min(100, Math.max(1, Number(o.count) || 1));
+      if (!Number.isFinite(min) || !Number.isFinite(max) || min > max) throw new Error("تأكد من مجال الأرقام");
+      if (o.unique === "yes" && count > max - min + 1) throw new Error("العدد المطلوب أكبر من المجال الفريد");
+      const nums = new Set<number>();
+      while (nums.size < count) {
+        const n = min + crypto.getRandomValues(new Uint32Array(1))[0] % (max - min + 1);
+        if (o.unique === "yes") nums.add(n);
+        else nums.add(nums.size * 10 ** 12 + n);
+      }
+      return Array.from(nums).map((n) => String(o.unique === "yes" ? n : n % 10 ** 12)).join("\n");
+    },
+  },
   "word-counter": {
     placeholder: "الصق النص لحساب الكلمات والحروف...",
     options: [],
@@ -738,6 +810,121 @@ export const textToolSpecs: Record<string, TextToolSpec> = {
         "",
         "ملاحظة: الفحص تحليلي محلي لبنية الرابط ولا يفتح الموقع.",
       ].join("\n");
+    },
+  },
+  "sort-lines": {
+    placeholder: "الصق قائمة الأسطر هنا...",
+    options: [
+      { key: "mode", label: "نوع الترتيب", type: "select", default: "alpha", options: [{ value: "alpha", label: "أبجدي" }, { value: "numeric", label: "رقمي" }] },
+      { key: "direction", label: "الاتجاه", type: "select", default: "asc", options: [{ value: "asc", label: "تصاعدي" }, { value: "desc", label: "تنازلي" }] },
+      { key: "empty", label: "حذف الأسطر الفارغة", type: "select", default: "yes", options: [{ value: "yes", label: "نعم" }, { value: "no", label: "لا" }] },
+    ],
+    run: (input, o) => {
+      let lines = input.split("\n");
+      if (o.empty === "yes") lines = lines.filter((line) => line.trim());
+      const sorted = lines.sort((a, b) =>
+        o.mode === "numeric" ? Number(a) - Number(b) : a.localeCompare(b, "ar", { sensitivity: "base" }),
+      );
+      if (o.direction === "desc") sorted.reverse();
+      return sorted.join("\n");
+    },
+  },
+  "text-repeater": {
+    placeholder: "اكتب النص المراد تكراره...",
+    options: [
+      { key: "count", label: "عدد مرات التكرار", type: "number", default: 3, min: 1, max: 500 },
+      { key: "separator", label: "الفاصل", type: "select", default: "newline", options: [{ value: "newline", label: "سطر جديد" }, { value: "space", label: "مسافة" }, { value: "comma", label: "فاصلة" }] },
+    ],
+    run: (input, o) => {
+      if (!input) throw new Error("أدخل نصاً أولاً");
+      const sep = o.separator === "space" ? " " : o.separator === "comma" ? ", " : "\n";
+      return Array.from({ length: Math.min(500, Math.max(1, Number(o.count) || 1)) }, () => input).join(sep);
+    },
+  },
+  "json-to-csv": {
+    placeholder: "[{\"name\":\"Sara\",\"age\":28},{\"name\":\"Ahmed\",\"age\":34}]",
+    outputExt: "csv",
+    options: [],
+    run: (input) => {
+      if (!input.trim()) throw new Error("أدخل JSON أولاً");
+      const data = JSON.parse(input);
+      const rows = Array.isArray(data) ? data : [data];
+      if (!rows.every((row) => row && typeof row === "object" && !Array.isArray(row))) {
+        throw new Error("يجب أن يكون JSON كائناً أو مصفوفة كائنات");
+      }
+      const headers = Array.from(new Set(rows.flatMap((row) => Object.keys(row as Record<string, unknown>))));
+      const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      return [headers.map(esc).join(","), ...rows.map((row) => headers.map((h) => esc((row as Record<string, unknown>)[h])).join(","))].join("\n");
+    },
+  },
+  "file-size-converter": {
+    placeholder: "اكتب الحجم (مثال: 15)",
+    options: [
+      { key: "from", label: "من", type: "select", default: "MB", options: ["B", "KB", "MB", "GB", "TB"].map((u) => ({ value: u, label: u })) },
+      { key: "to", label: "إلى", type: "select", default: "KB", options: ["B", "KB", "MB", "GB", "TB"].map((u) => ({ value: u, label: u })) },
+    ],
+    run: (input, o) => {
+      const units = ["B", "KB", "MB", "GB", "TB"];
+      const value = Number(input);
+      if (!Number.isFinite(value)) throw new Error("أدخل حجماً صالحاً");
+      const bytes = value * 1024 ** units.indexOf(String(o.from));
+      return `${value} ${o.from} = ${(bytes / 1024 ** units.indexOf(String(o.to))).toLocaleString("en-US", { maximumFractionDigits: 6 })} ${o.to}`;
+    },
+  },
+  "timestamp-converter": {
+    placeholder: "اكتب Unix timestamp أو تاريخ ISO (اتركه فارغاً للوقت الحالي)",
+    options: [],
+    run: (input) => {
+      const raw = input.trim();
+      const date = !raw ? new Date() : /^\d+$/.test(raw) ? new Date(Number(raw) * (raw.length <= 10 ? 1000 : 1)) : new Date(raw);
+      if (Number.isNaN(date.getTime())) throw new Error("أدخل تاريخاً أو timestamp صالحاً");
+      return [`ISO: ${date.toISOString()}`, `Unix seconds: ${Math.floor(date.getTime() / 1000)}`, `Unix milliseconds: ${date.getTime()}`, `Local: ${date.toLocaleString("ar-EG")}`].join("\n");
+    },
+  },
+  "length-converter": {
+    placeholder: "القيمة",
+    options: [
+      { key: "from", label: "من", type: "select", default: "m", options: Object.entries(UNITS.length.units).map(([value, u]) => ({ value, label: u.label })) },
+      { key: "to", label: "إلى", type: "select", default: "km", options: Object.entries(UNITS.length.units).map(([value, u]) => ({ value, label: u.label })) },
+    ],
+    run: (input, o) => {
+      const value = Number(input);
+      if (!Number.isFinite(value)) throw new Error("أدخل قيمة رقمية صالحة");
+      return `${value} ${UNITS.length.units[String(o.from)].label} = ${convertUnit("length", String(o.from), String(o.to), value).toLocaleString("en-US", { maximumFractionDigits: 8 })} ${UNITS.length.units[String(o.to)].label}`;
+    },
+  },
+  "weight-converter": {
+    placeholder: "القيمة",
+    options: [
+      { key: "from", label: "من", type: "select", default: "kg", options: Object.entries(UNITS.weight.units).map(([value, u]) => ({ value, label: u.label })) },
+      { key: "to", label: "إلى", type: "select", default: "lb", options: Object.entries(UNITS.weight.units).map(([value, u]) => ({ value, label: u.label })) },
+    ],
+    run: (input, o) => {
+      const value = Number(input);
+      if (!Number.isFinite(value)) throw new Error("أدخل قيمة رقمية صالحة");
+      return `${value} ${UNITS.weight.units[String(o.from)].label} = ${convertUnit("weight", String(o.from), String(o.to), value).toLocaleString("en-US", { maximumFractionDigits: 8 })} ${UNITS.weight.units[String(o.to)].label}`;
+    },
+  },
+  "temperature-converter": {
+    placeholder: "القيمة",
+    options: [
+      { key: "from", label: "من", type: "select", default: "C", options: [{ value: "C", label: "Celsius" }, { value: "F", label: "Fahrenheit" }, { value: "K", label: "Kelvin" }] },
+      { key: "to", label: "إلى", type: "select", default: "F", options: [{ value: "C", label: "Celsius" }, { value: "F", label: "Fahrenheit" }, { value: "K", label: "Kelvin" }] },
+    ],
+    run: (input, o) => {
+      const value = Number(input);
+      if (!Number.isFinite(value)) throw new Error("أدخل قيمة رقمية صالحة");
+      return `${value}° ${o.from} = ${convertUnit("temp", String(o.from), String(o.to), value).toLocaleString("en-US", { maximumFractionDigits: 4 })}° ${o.to}`;
+    },
+  },
+  "random-picker": {
+    placeholder: "أحمد\nسارة\nمحمد\nنورة",
+    options: [{ key: "count", label: "عدد الاختيارات", type: "number", default: 1, min: 1, max: 50 }],
+    run: (input, o) => {
+      const items = input.split("\n").map((x) => x.trim()).filter(Boolean);
+      if (!items.length) throw new Error("أدخل عنصراً واحداً على الأقل");
+      const count = Math.min(items.length, Math.max(1, Number(o.count) || 1));
+      return items.sort(() => crypto.getRandomValues(new Uint32Array(1))[0] - 2 ** 31).slice(0, count).join("\n");
     },
   },
 };
