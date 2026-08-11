@@ -3,6 +3,7 @@ import { FileUp, FolderUp, Play, Settings2, Trash2, FileArchive } from "lucide-r
 import { zip, type Zippable } from "fflate";
 import { toast } from "sonner";
 import { downloadBlob, stamp } from "@/lib/tool-actions";
+import { expandArchives } from "@/lib/batch-files";
 import type { Tool } from "@/lib/tools-data";
 import { BlockSkeleton, ResultPanel, SidePanel, Spinner, fieldClass } from "./ToolShell";
 
@@ -15,6 +16,7 @@ export function ZipTool({ tool }: { tool: Tool }) {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [level, setLevel] = useState(6);
   const [name, setName] = useState("archive");
+  const [unpack, setUnpack] = useState(false);
   const [busy, setBusy] = useState(false);
   const [log, setLog] = useState("");
   const [outUrl, setOutUrl] = useState("");
@@ -35,9 +37,11 @@ export function ZipTool({ tool }: { tool: Tool }) {
     setOutUrl("");
   };
 
+  const prepare = async (next: Entry[]) => merge(unpack ? await expandArchives(next) : next);
+
   const add = (list: FileList | null) => {
     if (!list?.length) return;
-    merge(
+    void prepare(
       Array.from(list).map((f) => ({
         path: ((f as File & { webkitRelativePath?: string }).webkitRelativePath || f.name).replace(/^\/+/, ""),
         file: f,
@@ -76,7 +80,7 @@ export function ZipTool({ tool }: { tool: Tool }) {
       try {
         const all = (await Promise.all(dirEntries.map((en: any) => readEntry(en)))).flat();
         if (all.length) {
-          merge(all);
+          void prepare(all);
           return;
         }
       } catch {
@@ -224,6 +228,21 @@ export function ZipTool({ tool }: { tool: Tool }) {
             <option value={6}>6 — متوازن (موصى به)</option>
             <option value={9}>9 — أقصى ضغط</option>
           </select>
+
+          <label className="mt-5 flex cursor-pointer items-start gap-3 text-xs leading-6">
+            <input
+              type="checkbox"
+              checked={unpack}
+              onChange={(e) => setUnpack(e.target.checked)}
+              className="mt-0.5 size-4 accent-[var(--color-primary)]"
+            />
+            <span>
+              فك أرشيفات ZIP المضافة وإعادة ضغط محتواها
+              <span className="block text-muted-foreground">
+                مفيد لإعادة ضغط أرشيف قديم بمستوى ضغط أعلى أو دمج عدة أرشيفات في واحد.
+              </span>
+            </span>
+          </label>
 
           <p className="mt-5 text-xs leading-7 text-muted-foreground">
             يدعم اختيار مجلد كامل مع الحفاظ على بنية المجلدات داخل الأرشيف. {tool.title} يعمل بالكامل محلياً.
